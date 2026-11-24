@@ -1,33 +1,57 @@
 <UserControl xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="600"
-        Width="1200" Height="600"
-             x:Class="client.Views.SearchView">
-             
-    <Grid Background="{DynamicResource ResourceKey=PrimaryBG2}" HorizontalAlignment="Stretch">
-    <StackPanel HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Margin="10">
-        <TextBox Width="300" Height="30" PlaceholderText="Search for a cocktail..." />
-        <Button Content="Search" Width="300"  />
-        <ListBox Width="300" Height="300" Margin="0,3,0,0">
-            <ListBoxItem Content="Margarita" />
-            <ListBoxItem Content="Martini" />
-            <ListBoxItem Content="Mojito" />
-            <ListBoxItem Content="Old Fashioned" />
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:client.SearchViews"
+             x:Class="client.SearchViews.SearchView"
+             x:DataType="vm:SearchViewModel">
+
+    <Grid RowDefinitions="Auto, Auto, *" Margin="16" RowSpacing="12">
+        <!-- Pasek wyszukiwania -->
+        <Grid Grid.Row="0" ColumnDefinitions="*, Auto" ColumnSpacing="8">
+            <TextBox Grid.Column="0"
+                     Watermark="Wpisz nazwę koktajlu (np. margarita, mojito)..."
+                     Text="{Binding SearchQuery, Mode=TwoWay}"/>
+            <Button Grid.Column="1"
+                    Content="Szukaj"
+                    Click="OnSearchButtonClick"/>
+        </Grid>
+
+        <!-- Komunikaty i wskaźnik ładowania -->
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="10">
+            <ProgressBar IsIndeterminate="True"
+                         Width="120"
+                         IsVisible="{Binding IsBusy}"/>
+            <TextBlock Text="{Binding StatusMessage}"
+                       VerticalAlignment="Center"/>
+        </StackPanel>
+
+        <!-- Lista wyników -->
+        <ListBox Grid.Row="2"
+                 ItemsSource="{Binding Cocktails}">
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <Border Padding="10"
+                            Margin="0,4"
+                            CornerRadius="6"
+                            BorderThickness="1"
+                            BorderBrush="#44FFFFFF">
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="{Binding StrDrink}"
+                                       FontSize="16"
+                                       FontWeight="Bold"/>
+                            <TextBlock Text="{Binding StrCategory}"
+                                       FontSize="12"
+                                       Opacity="0.8"/>
+                            <TextBlock Text="{Binding StrAlcoholic}"
+                                       FontSize="12"
+                                       Opacity="0.8"/>
+                            <TextBlock Text="{Binding StrInstructions}"
+                                       TextWrapping="Wrap"
+                                       FontSize="13"
+                                       Margin="0,4,0,0"/>
+                        </StackPanel>
+                    </Border>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
         </ListBox>
-        <DockPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,3,0,0">
-        <Button Content="Clear Results" Width="200" Height="30" Margin="0,3,0,0"/>
-        <Button Content="View Details" Width="200" Height="30" Margin="0,3,0,0"/>
-        </DockPanel>
-        <DockPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,3,0,0">
-        <Button Content="Filter by Ingredients" Width="200" Height="30" Margin="0,3,0,0"/>
-        <Button Content="Sort by Popularity" Width="200" Height="30" Margin="0,3,0,0"/>
-        </DockPanel>
-        <DockPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,3,0,0">
-        <Button Content="Sort by Rating" Width="200" Height="30" Margin="0,3,0,0"/>
-        <Button Content="Advanced Search Options" Width="200" Height="30" Margin="0,3,0,0"/>
-        </DockPanel>
-    </StackPanel>
     </Grid>
 </UserControl>
