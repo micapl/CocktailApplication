@@ -1,7 +1,6 @@
-using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Markup.Xaml;
 using Avalonia.Interactivity;
+using client.ViewModels;
 
 namespace client.SearchViews;
 
@@ -20,4 +19,13 @@ public partial class SearchView : UserControl
             await vm.SearchAsync();
         }
     }
+
+    private void OnResetFiltersClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is SearchViewModel vm)
+        {
+            vm.ResetFilters();
+        }
+    }
+    
 }
