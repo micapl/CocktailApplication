@@ -5,17 +5,15 @@
              x:DataType="vm:SearchViewModel">
 
     <Grid RowDefinitions="Auto, Auto, *" Margin="16" RowSpacing="12">
-        <!-- Pasek wyszukiwania -->
         <Grid Grid.Row="0" ColumnDefinitions="*, Auto" ColumnSpacing="8">
             <TextBox Grid.Column="0"
-                     Watermark="Wpisz nazwę koktajlu (np. margarita, mojito)..."
+                    PlaceholderText="Type anything to search"
                      Text="{Binding SearchQuery, Mode=TwoWay}"/>
             <Button Grid.Column="1"
-                    Content="Szukaj"
+                    Content="Search"
                     Click="OnSearchButtonClick"/>
         </Grid>
 
-        <!-- Komunikaty i wskaźnik ładowania -->
         <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="10">
             <ProgressBar IsIndeterminate="True"
                          Width="120"
@@ -24,7 +22,6 @@
                        VerticalAlignment="Center"/>
         </StackPanel>
 
-        <!-- Lista wyników -->
         <ListBox Grid.Row="2"
                  ItemsSource="{Binding Cocktails}">
             <ListBox.ItemTemplate>

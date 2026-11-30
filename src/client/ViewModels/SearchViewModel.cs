@@ -15,7 +15,7 @@ public class SearchViewModel : ObservableObject
     private readonly CocktailApiService _apiService;
     private CancellationTokenSource? _searchCts;
 
-    private string _searchQuery = "margarita";
+    private string _searchQuery = "";
     private bool _isBusy;
     private string _statusMessage = string.Empty;
 
