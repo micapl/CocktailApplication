@@ -1,82 +1,689 @@
-openapi: '3.0.3' #temporary file mostly to standardize api url endpoints
+openapi: '3.0.3'
 info:
-  title: API Title
-  version: '1.0'
+  title: CocktailApp REST API
+  version: '1.0.0'
 servers:
   - url: http://api.cocktailapp.nya.pub:3000/
-paths: 
-  /test:
-    get:
-      responses:
-        '200':
-          description: OK
-  /auth/signin:
+
+paths:
+  /auth/register:
     post:
-      description: 'user sign in'
-      parameters: []
+      summary: Register account (unique username, FR-06, BR-01)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username, email, password]
+              properties:
+                username: { type: string, example: AlexBar }
+                email: { type: string, format: email, example: alex@example.com }
+                password: { type: string, format: password, example: StrongPass123! }
       responses:
-        '200':
-          description: OK
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AuthResponse' }
+        '400': { $ref: '#/components/responses/Err400' }
+        '409': { description: Username or email taken }
+
   /auth/login:
     post:
-      description: 'user log in'
-      parameters: []
+      summary: Log in user (FR-07; blocks SUSPENDED accounts)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string, format: password }
       responses:
         '200':
           description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AuthResponse' }
+        '401': { $ref: '#/components/responses/Err401' }
+        '403': { $ref: '#/components/responses/Err403' }
+
   /auth/token:
     post:
-      description: 'authorisation token'
-      parameters: []
+      summary: Refresh JWT token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [refreshToken]
+              properties:
+                refreshToken: { type: string }
       responses:
         '200':
           description: OK
-  /cocktail/sync:
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [accessToken, expiresIn]
+                properties:
+                  accessToken: { type: string }
+                  expiresIn: { type: integer, example: 3600 }
+        '401': { $ref: '#/components/responses/Err401' }
+
+  /users/me:
     get:
-      description: 'synchronisation of cocktail recipes with server'
-      parameters: []
+      summary: Current user profile
+      security: [{ BearerAuth: [] }]
       responses:
         '200':
           description: OK
-  /cocktail/reviews:
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/User' }
+        '401': { $ref: '#/components/responses/Err401' }
+
+  /users/search:
     get:
-      description: 'reviews of a cocktail recipe'
-      parameters: []
+      summary: Search active users by username (FR-18)
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: username
+          in: query
+          required: true
+          schema: { type: string }
       responses:
         '200':
           description: OK
-  /social/profile:
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    userId: { type: string, format: uuid }
+                    username: { type: string }
+        '401': { $ref: '#/components/responses/Err401' }
+
+  /cocktails:
     get:
-      description: 'user profile'
-      parameters: []
+      summary: Search/filter unified catalogue (API + LOCAL, FR-01..FR-03)
+      parameters:
+        - name: q
+          in: query
+          schema: { type: string }
+        - name: primarySpirit
+          in: query
+          schema: { type: string }
+        - name: source
+          in: query
+          schema: { type: string, enum: [API, LOCAL] }
+        - name: makeableOnly
+          in: query
+          schema: { type: boolean, default: false }
       responses:
         '200':
           description: OK
-  /social/friends:
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Cocktail' }
+
+    post:
+      summary: Create custom LOCAL cocktail (FR-09)
+      security: [{ BearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CocktailInput' }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Cocktail' }
+        '400': { $ref: '#/components/responses/Err400' }
+        '401': { $ref: '#/components/responses/Err401' }
+
+  /cocktails/{cocktailId}:
     get:
-      description: 'list of friends' ##not sure here
-      parameters: []
+      summary: Cocktail details & scaled servings 1..20 (FR-04, FR-05, BR-04)
+      parameters:
+        - name: cocktailId
+          in: path
+          required: true
+          schema: { type: string }
+        - name: servings
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 20, default: 1 }
       responses:
         '200':
           description: OK
-  /social/sessions:
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Cocktail' }
+        '404': { $ref: '#/components/responses/Err404' }
+
+    put:
+      summary: Edit own LOCAL cocktail (FR-10, BR-02; API is read-only)
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: cocktailId
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CocktailInput' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Cocktail' }
+        '401': { $ref: '#/components/responses/Err401' }
+        '403': { $ref: '#/components/responses/Err403' }
+        '404': { $ref: '#/components/responses/Err404' }
+
+    delete:
+      summary: Delete own LOCAL cocktail (FR-10, BR-02)
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: cocktailId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '204': { description: Deleted }
+        '401': { $ref: '#/components/responses/Err401' }
+        '403': { $ref: '#/components/responses/Err403' }
+        '404': { $ref: '#/components/responses/Err404' }
+
+  /ingredients:
     get:
-      description: ''
-      parameters: []
+      summary: List normalized ingredients
+      parameters:
+        - name: search
+          in: query
+          schema: { type: string }
       responses:
         '200':
           description: OK
-  /admin/usrmgmt: #user management
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Ingredient' }
+
+  /bar:
     get:
-      description: ''
-      parameters: []
+      summary: Get My Bar items & 0/1 missing ingredient matches (FR-12, FR-13, AR-01)
+      security: [{ BearerAuth: [] }]
       responses:
         '200':
           description: OK
-  /admin/ctmgmt: #cocktail management
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BarState' }
+        '401': { $ref: '#/components/responses/Err401' }
+
+  /bar/items:
+    post:
+      summary: Add ingredient to My Bar & recalculate matches (AR-01)
+      security: [{ BearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ingredientId]
+              properties:
+                ingredientId: { type: string, format: uuid }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BarState' }
+        '401': { $ref: '#/components/responses/Err401' }
+
+  /bar/items/{ingredientId}:
+    delete:
+      summary: Remove ingredient from My Bar & recalculate matches (AR-01)
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: ingredientId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BarState' }
+        '401': { $ref: '#/components/responses/Err401' }
+
+  /favorites:
     get:
-      description: ''
-      parameters: []
+      summary: List favorite cocktails (optional tag filter, FR-14, FR-15)
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: tagId
+          in: query
+          schema: { type: string, format: uuid }
       responses:
         '200':
           description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Favorite' }
+        '401': { $ref: '#/components/responses/Err401' }
+
+    post:
+      summary: Add cocktail to Favorites (FR-14)
+      security: [{ BearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [cocktailId]
+              properties:
+                cocktailId: { type: string }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Favorite' }
+        '401': { $ref: '#/components/responses/Err401' }
+
+  /favorites/{cocktailId}:
+    delete:
+      summary: Remove from Favorites & clean up orphan tags (AR-02, BR-05)
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: cocktailId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '204': { description: Deleted }
+        '401': { $ref: '#/components/responses/Err401' }
+
+  /favorites/{cocktailId}/tags:
+    post:
+      summary: Assign existing or create new tag on favorite (FR-15)
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: cocktailId
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                tagId: { type: string, format: uuid }
+                name: { type: string, example: summer }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Favorite' }
+        '401': { $ref: '#/components/responses/Err401' }
+
+  /favorites/{cocktailId}/tags/{tagId}:
+    delete:
+      summary: Detach tag & delete if orphaned (AR-02, BR-05)
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: cocktailId
+          in: path
+          required: true
+          schema: { type: string }
+        - name: tagId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '204': { description: Detached }
+        '401': { $ref: '#/components/responses/Err401' }
+
+  /tags/{tagId}:
+    patch:
+      summary: Rename or merge user tag (FR-15, BR-06)
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: tagId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: { type: string, example: relaxing }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Tag' }
+        '401': { $ref: '#/components/responses/Err401' }
+
+  /history:
+    get:
+      summary: List user's drinking history sessions (FR-17..FR-19)
+      security: [{ BearerAuth: [] }]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/HistorySession' }
+        '401': { $ref: '#/components/responses/Err401' }
+
+    post:
+      summary: Log drinking session & tag friends by username (AR-03, BR-07)
+      security: [{ BearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [cocktailId, consumedDate]
+              properties:
+                cocktailId: { type: string }
+                consumedDate: { type: string, format: date, example: '2026-12-06' }
+                location: { type: string, nullable: true }
+                rating: { type: integer, minimum: 1, maximum: 5, nullable: true }
+                notes: { type: string, nullable: true }
+                friendUsernames:
+                  type: array
+                  items: { type: string }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/HistorySession' }
+        '400': { $ref: '#/components/responses/Err400' }
+        '401': { $ref: '#/components/responses/Err401' }
+
+  /history/{sessionId}/participant:
+    patch:
+      summary: Update current user's rating & notes on session (FR-19, BR-08)
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [rating]
+              properties:
+                rating: { type: integer, minimum: 1, maximum: 5 }
+                notes: { type: string, nullable: true }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Participant' }
+        '401': { $ref: '#/components/responses/Err401' }
+        '403': { $ref: '#/components/responses/Err403' }
+
+  /stats:
+    get:
+      summary: Personal drinking stats (FR-20)
+      security: [{ BearerAuth: [] }]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  mostFrequentCocktails: { type: array, items: { type: object } }
+                  averageRatingPerCocktail: { type: array, items: { type: object } }
+                  topCompanions: { type: array, items: { type: object } }
+        '401': { $ref: '#/components/responses/Err401' }
+
+  /recommendations:
+    get:
+      summary: Personalized untried cocktail recommendations (FR-21, AR-04, BR-09)
+      security: [{ BearerAuth: [] }]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Cocktail' }
+        '401': { $ref: '#/components/responses/Err401' }
+
+  /admin/users:
+    get:
+      summary: List users (Admin, FR-08)
+      security: [{ BearerAuth: [] }]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/User' }
+        '401': { $ref: '#/components/responses/Err401' }
+        '403': { $ref: '#/components/responses/Err403' }
+
+  /admin/users/{userId}:
+    patch:
+      summary: Update user status/role & log audit entry (FR-08, NFR-06)
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status: { type: string, enum: [ACTIVE, SUSPENDED] }
+                role: { type: string, enum: [USER, ADMIN] }
+                reason: { type: string }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/User' }
+        '401': { $ref: '#/components/responses/Err401' }
+        '403': { $ref: '#/components/responses/Err403' }
+
+  /admin/cocktails/{cocktailId}:
+    delete:
+      summary: Moderate/delete cocktail & log audit entry (FR-11, NFR-06)
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: cocktailId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '204': { description: Deleted }
+        '401': { $ref: '#/components/responses/Err401' }
+        '403': { $ref: '#/components/responses/Err403' }
+
+  /admin/config:
+    put:
+      summary: Update system config & log audit entry (FR-08, NFR-06)
+      security: [{ BearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                cacheTtlSeconds: { type: integer, example: 3600 }
+                barWeight: { type: number, example: 0.7 }
+                affinityWeight: { type: number, example: 0.3 }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { type: object }
+        '401': { $ref: '#/components/responses/Err401' }
+        '403': { $ref: '#/components/responses/Err403' }
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  responses:
+    Err400: { description: Bad Request }
+    Err401: { description: Unauthorized }
+    Err403: { description: Forbidden }
+    Err404: { description: Not Found }
+
+  schemas:
+    User:
+      type: object
+      properties:
+        userId: { type: string, format: uuid }
+        username: { type: string }
+        email: { type: string, format: email }
+        role: { type: string, enum: [USER, ADMIN] }
+        status: { type: string, enum: [ACTIVE, SUSPENDED] }
+
+    AuthResponse:
+      type: object
+      properties:
+        user: { $ref: '#/components/schemas/User' }
+        accessToken: { type: string }
+        refreshToken: { type: string }
+
+    Ingredient:
+      type: object
+      properties:
+        ingredientId: { type: string, format: uuid }
+        canonicalName: { type: string, example: Lime Juice }
+        category: { type: string, enum: [Spirit, Liqueur, Mixer, Juice, Garnish] }
+        isAlcoholic: { type: boolean }
+
+    CocktailInput:
+      type: object
+      required: [name, primarySpirit, glassType, instructions, ingredients]
+      properties:
+        name: { type: string }
+        imageUrl: { type: string, format: uri, nullable: true }
+        primarySpirit: { type: string }
+        glassType: { type: string }
+        instructions: { type: string }
+        ingredients:
+          type: array
+          items:
+            type: object
+            properties:
+              ingredientId: { type: string, format: uuid }
+              amount: { type: number, nullable: true }
+              unit: { type: string, enum: [ml, oz, cl, dash, piece, garnish] }
+              isScalable: { type: boolean }
+
+    Cocktail:
+      allOf:
+        - $ref: '#/components/schemas/CocktailInput'
+        - type: object
+          properties:
+            cocktailId: { type: string }
+            source: { type: string, enum: [API, LOCAL] }
+            creatorId: { type: string, format: uuid, nullable: true }
+            servings: { type: integer, example: 1 }
+
+    BarState:
+      type: object
+      properties:
+        barItems: { type: array, items: { $ref: '#/components/schemas/Ingredient' } }
+        readyToMake: { type: array, items: { $ref: '#/components/schemas/Cocktail' } }
+        missingOne:
+          type: array
+          items:
+            type: object
+            properties:
+              cocktail: { $ref: '#/components/schemas/Cocktail' }
+              missingIngredient: { type: string }
+
+    Tag:
+      type: object
+      properties:
+        tagId: { type: string, format: uuid }
+        name: { type: string }
+
+    Favorite:
+      type: object
+      properties:
+        favoriteId: { type: string, format: uuid }
+        cocktail: { $ref: '#/components/schemas/Cocktail' }
+        tags: { type: array, items: { $ref: '#/components/schemas/Tag' } }
+
+    Participant:
+      type: object
+      properties:
+        participantId: { type: string, format: uuid }
+        userId: { type: string, format: uuid }
+        username: { type: string }
+        rating: { type: integer, minimum: 1, maximum: 5, nullable: true }
+        notes: { type: string, nullable: true }
+        role: { type: string, enum: [OWNER, SHARED] }
+
+    HistorySession:
+      type: object
+      properties:
+        sessionId: { type: string, format: uuid }
+        cocktail: { $ref: '#/components/schemas/Cocktail' }
+        consumedDate: { type: string, format: date }
+        location: { type: string, nullable: true }
+        participants: { type: array, items: { $ref: '#/components/schemas/Participant' } }
