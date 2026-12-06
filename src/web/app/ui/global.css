@@ -1,0 +1,179 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *, [data-mode="dark"], [data-mode="dark"] *));
+@custom-variant hover (&:hover);
+
+@theme {
+  --color-bg: var(--theme-bg);
+  --color-surface: var(--theme-surface);
+  --color-fg: var(--theme-fg);
+  --color-muted: var(--theme-muted);
+  --color-border: var(--theme-border);
+  --color-primary: var(--theme-primary);
+  --color-primary-hover: var(--theme-primary-hover);
+  --color-primary-fg: var(--theme-primary-fg);
+  --color-accent: var(--theme-accent);
+  --color-accent-fg: var(--theme-accent-fg);
+}
+
+/* 1. OCEAN (Default — Light) */
+:root,
+[data-theme="Ocean"] {
+  color-scheme: light;
+  --theme-bg: #f8fafc;
+  --theme-surface: #ffffff;
+  --theme-fg: #0f172a;
+  --theme-muted: #475569;
+  --theme-border: #cbd5e1;
+  --theme-primary: #0284c7;
+  --theme-primary-hover: #0369a1;
+  --theme-primary-fg: #ffffff;
+  --theme-accent: #e0f2fe;
+  --theme-accent-fg: #0369a1;
+}
+
+/* 1. OCEAN (Dark) */
+.dark [data-theme="Ocean"],
+[data-theme="Ocean"].dark,
+:root.dark:not([data-theme]) {
+  color-scheme: dark;
+  --theme-bg: #06101d;
+  --theme-surface: #0c1b2e;
+  --theme-fg: #f0f9ff;
+  --theme-muted: #94a3b8;
+  --theme-border: #1e3a5f;
+  --theme-primary: #38bdf8;
+  --theme-primary-hover: #7dd3fc;
+  --theme-primary-fg: #041322;
+  --theme-accent: #0f2942;
+  --theme-accent-fg: #7dd3fc;
+}
+
+/* 2. FOREST (Light) */
+[data-theme="Forest"] {
+  color-scheme: light;
+  --theme-bg: #f6faf7;
+  --theme-surface: #ffffff;
+  --theme-fg: #112118;
+  --theme-muted: #4b6355;
+  --theme-border: #c5d8cc;
+  --theme-primary: #15803d;
+  --theme-primary-hover: #166534;
+  --theme-primary-fg: #ffffff;
+  --theme-accent: #dcfce7;
+  --theme-accent-fg: #14532d;
+}
+
+/* 2. FOREST (Dark) */
+.dark [data-theme="Forest"],
+[data-theme="Forest"].dark {
+  color-scheme: dark;
+  --theme-bg: #07130d;
+  --theme-surface: #0e2117;
+  --theme-fg: #ecfdf5;
+  --theme-muted: #8fb39e;
+  --theme-border: #1d3d2c;
+  --theme-primary: #4ade80;
+  --theme-primary-hover: #86efac;
+  --theme-primary-fg: #051b0e;
+  --theme-accent: #132e20;
+  --theme-accent-fg: #86efac;
+}
+
+/* 3. SUNSET (Light) */
+[data-theme="Sunset"] {
+  color-scheme: light;
+  --theme-bg: #fffaf5;
+  --theme-surface: #ffffff;
+  --theme-fg: #24140d;
+  --theme-muted: #6e4f42;
+  --theme-border: #edd3c4;
+  --theme-primary: #ea580c;
+  --theme-primary-hover: #c2410c;
+  --theme-primary-fg: #ffffff;
+  --theme-accent: #ffedd5;
+  --theme-accent-fg: #9a3412;
+}
+
+/* 3. SUNSET (Dark) */
+.dark [data-theme="Sunset"],
+[data-theme="Sunset"].dark {
+  color-scheme: dark;
+  --theme-bg: #140b08;
+  --theme-surface: #22130e;
+  --theme-fg: #fff7ed;
+  --theme-muted: #b89586;
+  --theme-border: #3d241b;
+  --theme-primary: #fb923c;
+  --theme-primary-hover: #fdba74;
+  --theme-primary-fg: #1f0e06;
+  --theme-accent: #331b12;
+  --theme-accent-fg: #fdba74;
+}
+
+/* 4. ROSE (Light) */
+[data-theme="Rose"] {
+  color-scheme: light;
+  --theme-bg: #fdf7fa;
+  --theme-surface: #ffffff;
+  --theme-fg: #24101b;
+  --theme-muted: #6e495d;
+  --theme-border: #ecc9dc;
+  --theme-primary: #db2777;
+  --theme-primary-hover: #be185d;
+  --theme-primary-fg: #ffffff;
+  --theme-accent: #fce7f3;
+  --theme-accent-fg: #9d174d;
+}
+
+/* 4. ROSE (Dark) */
+.dark [data-theme="Rose"],
+[data-theme="Rose"].dark {
+  color-scheme: dark;
+  --theme-bg: #140810;
+  --theme-surface: #230e1c;
+  --theme-fg: #fdf2f8;
+  --theme-muted: #b88ca5;
+  --theme-border: #3f1b33;
+  --theme-primary: #f472b6;
+  --theme-primary-hover: #f9a8d4;
+  --theme-primary-fg: #210715;
+  --theme-accent: #36142b;
+  --theme-accent-fg: #f9a8d4;
+}
+
+/* 5. SLATE (Light) */
+[data-theme="Slate"] {
+  color-scheme: light;
+  --theme-bg: #f4f6fb;
+  --theme-surface: #ffffff;
+  --theme-fg: #111827;
+  --theme-muted: #4b5563;
+  --theme-border: #d1d5db;
+  --theme-primary: #4f46e5;
+  --theme-primary-hover: #4338ca;
+  --theme-primary-fg: #ffffff;
+  --theme-accent: #e0e7ff;
+  --theme-accent-fg: #3730a3;
+}
+
+/* 5. SLATE (Dark) */
+.dark [data-theme="Slate"],
+[data-theme="Slate"].dark {
+  color-scheme: dark;
+  --theme-bg: #090c14;
+  --theme-surface: #111726;
+  --theme-fg: #f3f4f6;
+  --theme-muted: #9ca3af;
+  --theme-border: #242f47;
+  --theme-primary: #818cf8;
+  --theme-primary-hover: #a5b4fc;
+  --theme-primary-fg: #0c1026;
+  --theme-accent: #1b2442;
+  --theme-accent-fg: #a5b4fc;
+}
+
+@layer base {
+  body {
+    @apply bg-bg text-fg antialiased transition-colors duration-200;
+  }
+}
