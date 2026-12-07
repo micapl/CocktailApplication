@@ -13,7 +13,7 @@ export default function DashboardLayout({ children } : { children:React.ReactNod
         </script>
         <ColorThemeProvider>
           <ThemeProvider attribute="class">
-            <main className='bg-accent w-full h-full'>{children}</main>
+            <main className='w-full h-full'>{children}</main>
           </ThemeProvider>
         </ColorThemeProvider>
       </body>

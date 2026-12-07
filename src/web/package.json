@@ -17,7 +17,9 @@
     "postcss": "^8.5.34",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "tailwindcss": "^4.3.5"
+    "swr": "^2.5.1",
+    "tailwindcss": "^4.3.5",
+    "use-debounce": "^10.1.1"
   },
   "devDependencies": {
     "@types/node": "26.6.11",
