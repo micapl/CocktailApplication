@@ -8,13 +8,13 @@ export default function Search({ placeholder }: { placeholder: string }) {
   const searchParams = useSearchParams();
   const pathname = usePathname();
   const { replace } = useRouter();
-
+  const params = new URLSearchParams(searchParams);
+  const value = params.get("name");
   const handleSearch = useDebouncedCallback((term) => {
-    const params = new URLSearchParams(searchParams);
       if (term) {
         params.set('name', term);
         } else {
-          params.delete('name');
+        params.delete('name');
         }
       replace(`${pathname}?${params.toString()}`);
   }, 300);
@@ -27,6 +27,7 @@ export default function Search({ placeholder }: { placeholder: string }) {
       <input
         className="peer block w-full rounded-md border border-gray-200 py-2.25 pl-10 text-sm outline-2 placeholder:text-gray-500"
         placeholder={placeholder}
+        value={ value == null ? "" : value }
         onChange={(e) => {
           handleSearch(e.target.value);
         }}

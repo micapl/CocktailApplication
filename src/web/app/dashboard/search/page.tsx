@@ -10,11 +10,13 @@ export default async function searchPage({
   searchParams: Promise<{
     name?: string | string[];
     iFilter?: string | string[];
+    drinkID?: string | string[];
   }>;
 }) {
-  const { name, iFilter } = await searchParams;
+  const { name, iFilter, drinkID } = await searchParams;
   const nameTerm = typeof name === "string" ? name.trim() : "";
   const ingrTerm = typeof iFilter === "string" ? iFilter.trim() : "";
+  const idTerm = typeof drinkID === "string" ? drinkID.trim() : "";
   const ingredientList = await fetchFromApi<IngredientListResponse>(
     "list.php?i=list",
     { cache: "force-cache" }
@@ -22,13 +24,21 @@ export default async function searchPage({
   const ingredients = ingredientList.drinks
     ?.map((ingredient) => ingredient.strIngredient1)
     .filter((ingredient): ingredient is string => ingredient !== null) ?? [];
-
-
+  
+  if(!idTerm){
   return (
     <div>
       <Filter ingredients={ingredients} />
       <Search placeholder="cocktail name" />
-      <DataDisplay name={nameTerm} iFilter={ingrTerm} />
+      <DataDisplay name={nameTerm} iFilter={ingrTerm} drinkID={idTerm} />
     </div>
   );
+  }
+  else{
+    return (
+    <div>
+        <DataDisplay name={nameTerm} iFilter={ingrTerm} drinkID={idTerm} />
+    </div>
+    )
+  }
 }

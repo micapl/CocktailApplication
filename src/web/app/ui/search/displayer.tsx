@@ -1,15 +1,15 @@
 import { fetchFromApi } from "@/server/importer";
 import { CocktailSearchResponse, RawCocktail } from "@/types/cocktail";
 import GridElement from "@/ui/search/cocktailgrid"
+import DisplayLargeCard from "./largecard";
 function searchCocktail(query : string) {
     return fetchFromApi<CocktailSearchResponse>("/search.php?s=" + query)
 }
 
-export default async function DataDisplay({ name,iFilter }: { name: string,iFilter : string }) {
+export default async function DataDisplay({ name,iFilter,drinkID }: { name: string, iFilter : string, drinkID : string }) {
   if (name === "") {
     return null;
   }
-  
   const data = await searchCocktail(name);
   
     function hasIngredient(drink : RawCocktail, targetIngredient : string) {
@@ -30,7 +30,8 @@ export default async function DataDisplay({ name,iFilter }: { name: string,iFilt
 
   if (!data.drinks) {
     return <div>No results found</div>;
-  }else{
+  }
+  if (!drinkID){
   return (
     <div className="items-center justify-center flex flex-wrap">
       {data.drinks.map((drink) => (
@@ -38,5 +39,13 @@ export default async function DataDisplay({ name,iFilter }: { name: string,iFilt
       ))}
     </div>
   );
-    }
+  }else{
+    return(
+    <div className="items-center justify-center flex flex-wrap">
+      {data.drinks.map((drink) => (
+        drink.idDrink == drinkID ? <DisplayLargeCard cocktail={drink} key={drink.idDrink}/> : ""
+      ))}
+    </div>
+  )
+  }
 }
