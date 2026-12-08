@@ -1,17 +1,36 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:vm="using:client.ViewModels"
-             x:Class="client.Views.SocialView"
-             x:DataType="vm:SocialViewModel">
+             x:Class="client.Views.SocialView">
 
     <DockPanel Margin="10">
-  
-        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="10" Margin="0,0,0,10">
-            <Button Content="Friends" Command="{Binding NavigateFriendsCommand}"/>
-            <Button Content="History" Command="{Binding NavigateHistoryCommand}"/>
-            <Button Content="Statistics" Command="{Binding NavigateStatisticsCommand}"/>
-        </StackPanel>
 
-        <ContentControl Content="{Binding CurrentPage}" />
+        <Grid DockPanel.Dock="Top"
+              ColumnDefinitions="*, *, *"
+              ColumnSpacing="10"
+              Margin="0,0,0,10">
+
+            <Button Grid.Column="0"
+                    Content="Friends"
+                    CornerRadius="8"
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Center"
+                    Padding="10,8"/>
+
+            <Button Grid.Column="1"
+                    Content="History"
+                    CornerRadius="8"
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Center"
+                    Padding="10,8"/>
+
+            <Button Grid.Column="2"
+                    Content="Statistics"
+                    CornerRadius="8"
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Center"
+                    Padding="10,8"/>
+        </Grid>
+
+        <ContentControl/>
     </DockPanel>
 </UserControl>

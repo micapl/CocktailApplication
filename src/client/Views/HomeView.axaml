@@ -5,14 +5,45 @@
              x:DataType="vm:HomeViewModel">
 
     <DockPanel Margin="10">
-  
-        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="10" Margin="0,0,0,10">
-            <Button Content="Favourites" Command="{Binding NavigateFavouritesCommand}"/>
-            <Button Content="Make a Cocktail" Command="{Binding NavigateMakeCocktailCommand}"/>
-            <Button Content="Categories" Command="{Binding NavigateCategoriesCommand}"/>
-            <Button Content="Bar" Command="{Binding NavigateBarCommand}"/>
-        </StackPanel>
 
-        <ContentControl Content="{Binding CurrentPage}" />
+        <Grid DockPanel.Dock="Top"
+              ColumnDefinitions="*, *, *, *"
+              ColumnSpacing="10"
+              Margin="0,0,0,10">
+
+            <Button Grid.Column="0"
+                    Content="Bar"
+                    Command="{Binding NavigateBarCommand}"
+                    CornerRadius="8"
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Center"
+                    Padding="10,8"/>
+
+            <Button Grid.Column="1"
+                    Content="Favourites"
+                    Command="{Binding NavigateFavouritesCommand}"
+                    CornerRadius="8"
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Center"
+                    Padding="10,8"/>
+
+            <Button Grid.Column="2"
+                    Content="Make a Cocktail"
+                    Command="{Binding NavigateMakeCocktailCommand}"
+                    CornerRadius="8"
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Center"
+                    Padding="10,8"/>
+
+            <Button Grid.Column="3"
+                    Content="Categories"
+                    Command="{Binding NavigateCategoriesCommand}"
+                    CornerRadius="8"
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Center"
+                    Padding="10,8"/>
+        </Grid>
+
+        <ContentControl Content="{Binding CurrentPage}"/>
     </DockPanel>
 </UserControl>

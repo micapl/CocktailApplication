@@ -2,7 +2,6 @@ using System;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
 using CommunityToolkit.Mvvm.ComponentModel;
-using client.ViewModels;
 
 namespace client
 {
@@ -13,25 +12,33 @@ namespace client
             if (data is null)
                 return null;
 
-            // Pobieramy nazwę ViewModelu (np. "client.ViewModels.HomeViewModel")
+            // Get the view model type name
             var vmName = data.GetType().FullName!;
-            
-            // Zamieniamy "ViewModel" na "View" oraz przestrzeń nazw z ViewModels na Views
-            var viewName = vmName.Replace("ViewModels", "Views").Replace("ViewModel", "View");
 
-            // Szukamy typu widoku w załadowanych zestawach aplikacji
+            // Map ViewModel naming convention to View (e.g. client.ViewModels.BarViewModel -> client.Views.BarView)
+            var viewName = vmName
+                .Replace(".ViewModels.", ".Views.", StringComparison.Ordinal)
+                .Replace("ViewModel", "View", StringComparison.Ordinal);
+
             var type = Type.GetType(viewName);
+
+            // Also check Views.HomeViews for views organized under Views/HomeViews
+            if (type is null && viewName.StartsWith("client.Views.", StringComparison.Ordinal) && !viewName.StartsWith("client.Views.HomeViews.", StringComparison.Ordinal))
+            {
+                var homeViewName = viewName.Replace("client.Views.", "client.Views.HomeViews.", StringComparison.Ordinal);
+                type = Type.GetType(homeViewName);
+            }
 
             if (type != null)
             {
                 return (Control)Activator.CreateInstance(type)!;
             }
 
-            // Jeśli widok nie zostanie znaleziony, wyświetlimy czytelny komunikat zamiast surowego typu
-            return new TextBlock 
-            { 
-                Text = $"Nie znaleziono widoku dla: {viewName}",
-                Foreground = Avalonia.Media.Brushes.Red 
+            // Show a clear fallback message if no matching view is found
+            return new TextBlock
+            {
+                Text = $"View not found for: {viewName}",
+                Foreground = Avalonia.Media.Brushes.Red
             };
         }
 

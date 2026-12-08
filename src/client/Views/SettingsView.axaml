@@ -1,15 +1,36 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:vm="using:client.ViewModels"
-             x:Class="client.Views.SettingsView"
-             x:DataType="vm:SettingsViewModel">
+             x:Class="client.Views.SettingsView">
 
     <DockPanel Margin="10">
-  
-        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="10" Margin="0,0,0,10">
-            <Button Content="Language" Command="{Binding NavigateLanguageCommand}"/>
-                   </StackPanel>
 
-        <ContentControl Content="{Binding CurrentPage}" />
+        <Grid DockPanel.Dock="Top"
+              ColumnDefinitions="*, *, *"
+              ColumnSpacing="10"
+              Margin="0,0,0,10">
+
+            <Button Grid.Column="0"
+                    Content="Account"
+                    CornerRadius="8"
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Center"
+                    Padding="10,8"/>
+
+            <Button Grid.Column="1"
+                    Content="Appearance"
+                    CornerRadius="8"
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Center"
+                    Padding="10,8"/>
+
+            <Button Grid.Column="2"
+                    Content="About"
+                    CornerRadius="8"
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Center"
+                    Padding="10,8"/>
+        </Grid>
+
+        <ContentControl/>
     </DockPanel>
 </UserControl>

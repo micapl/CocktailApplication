@@ -1,6 +1,102 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:vm="using:client.ViewModels.HomeViewModels"
-             x:Class="client.Views.HomeViews.BarView">
-  Bar View!
+             xmlns:vm="using:client.ViewModels"
+             xmlns:services="using:client.Services"
+             x:Class="client.Views.HomeViews.BarView"
+             x:DataType="vm:BarViewModel">
+
+    <Grid RowDefinitions="Auto, Auto, *" Margin="16" RowSpacing="10">
+
+        <!-- 1. Add ingredient + measurement form -->
+        <Border Grid.Row="0"
+                Padding="14"
+                CornerRadius="6"
+                BorderThickness="1"
+                BorderBrush="#44FFFFFF">
+            <StackPanel Spacing="10">
+                <TextBlock Text="My Bar Inventory"
+                           FontSize="18"
+                           FontWeight="Bold"/>
+
+                <WrapPanel Orientation="Horizontal" ItemSpacing="10" LineSpacing="8">
+                    <TextBox Width="300"
+                             PlaceholderText="Ingredient (e.g. Tequila, Lime juice)"
+                             Text="{Binding IngredientName, Mode=TwoWay}"/>
+
+                    <ComboBox Width="110"
+                              Padding="8"
+                              IsEditable="True"
+                              ItemsSource="{Binding QuantityPresets}"
+                              Text="{Binding QuantityText, Mode=TwoWay}"
+                              KeyUp="OnMeasurementInputKeyUp"/>
+
+                    <ComboBox Width="135"
+                              Padding="8"
+                              IsEditable="True"
+                              ItemsSource="{Binding UnitOptions}"
+                              SelectedItem="{Binding SelectedUnit, Mode=TwoWay}"
+                              SelectionChanged="OnUnitSelectionChanged"
+                              KeyUp="OnMeasurementInputKeyUp"/>
+
+                    <Button Content="Add to bar"
+                            Padding="14,8"
+                            Click="OnAddIngredientClick"/>
+                </WrapPanel>
+
+                <Grid ColumnDefinitions="*, Auto">
+                    <TextBlock Grid.Column="0"
+                               VerticalAlignment="Center"
+                               FontSize="12"
+                               Opacity="0.8">
+                        <Run Text="Measurement preview: "/>
+                        <Run Text="{Binding PreviewMeasurement}" FontWeight="SemiBold"/>
+                    </TextBlock>
+
+                    <Button Grid.Column="1"
+                            Content="Clear all"
+                            Padding="10,4"
+                            FontSize="12"
+                            Click="OnClearAllClick"/>
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <!-- 2. Status feedback -->
+        <TextBlock Grid.Row="1"
+                   Text="{Binding StatusMessage}"
+                   FontSize="12"
+                   Opacity="0.85"/>
+
+        <!-- 3. Saved bar ingredients list -->
+        <ListBox Grid.Row="2"
+                 Padding="4"
+                 ItemsSource="{Binding Ingredients}">
+            <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="services:BarIngredientItem">
+                    <Border Padding="14,10"
+                            Margin="0,4"
+                            CornerRadius="6"
+                            BorderThickness="1"
+                            BorderBrush="#33FFFFFF">
+                        <Grid ColumnDefinitions="*, Auto" ColumnSpacing="12">
+                            <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding Name}"
+                                           FontSize="15"
+                                           FontWeight="SemiBold"/>
+                                <TextBlock Text="{Binding Measurement}"
+                                           FontSize="12"
+                                           Opacity="0.8"/>
+                            </StackPanel>
+
+                            <Button Grid.Column="1"
+                                    Content="Remove"
+                                    Padding="10,6"
+                                    VerticalAlignment="Center"
+                                    Click="OnRemoveIngredientClick"/>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+    </Grid>
 </UserControl>

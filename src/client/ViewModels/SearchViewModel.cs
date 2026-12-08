@@ -13,6 +13,7 @@ namespace client.SearchViews;
 public class SearchViewModel : ObservableObject
 {
     private readonly CocktailApiService _apiService;
+    private readonly CocktailPreferencesService _preferencesService;
     private readonly List<CocktailDto> _allCocktails = [];
     private CancellationTokenSource? _searchCts;
 
@@ -24,13 +25,14 @@ public class SearchViewModel : ObservableObject
     private string _selectedCategoryFilter = "All";
     private string _selectedSortOption = "Name (A-Z)";
 
-    public SearchViewModel() : this(new CocktailApiService())
+    public SearchViewModel() : this(new CocktailApiService(), new CocktailPreferencesService())
     {
     }
 
-    public SearchViewModel(CocktailApiService apiService)
+    public SearchViewModel(CocktailApiService apiService, CocktailPreferencesService? preferencesService = null)
     {
         _apiService = apiService;
+        _preferencesService = preferencesService ?? new CocktailPreferencesService();
     }
 
     public ObservableCollection<CocktailDto> Cocktails { get; } = [];
@@ -126,6 +128,17 @@ public class SearchViewModel : ObservableObject
         ApplyFiltersAndSort();
     }
 
+    public async Task SaveCocktailPreferenceAsync(CocktailDto? cocktail)
+    {
+        if (cocktail is null)
+            return;
+
+        await _preferencesService.SavePreferenceAsync(
+            cocktail.IdDrink,
+            cocktail.IsFavourite,
+            cocktail.Rating);
+    }
+
     public async Task SearchAsync()
     {
         _searchCts?.Cancel();
@@ -139,7 +152,7 @@ public class SearchViewModel : ObservableObject
             _allCocktails.Clear();
             Cocktails.Clear();
             RebuildCategories();
-            StatusMessage = "Wpisz nazwę koktajlu, aby wyszukać.";
+            StatusMessage = "Type a cocktail name to search.";
             return;
         }
 
@@ -154,6 +167,10 @@ public class SearchViewModel : ObservableObject
             if (token.IsCancellationRequested)
                 return;
 
+            await ApplySavedPreferencesAsync(results);
+            if (token.IsCancellationRequested)
+                return;
+
             _allCocktails.Clear();
             _allCocktails.AddRange(results);
 
@@ -162,21 +179,33 @@ public class SearchViewModel : ObservableObject
 
             if (_allCocktails.Count == 0)
             {
-                StatusMessage = $"Nie znaleziono koktajli dla: \"{query}\"";
+                StatusMessage = $"No cocktails found for: \"{query}\"";
             }
         }
         catch (OperationCanceledException)
         {
-            // Poprzednie zapytanie anulowane
+            // Previous query canceled
         }
         catch (Exception ex)
         {
-            StatusMessage = $"Błąd podczas pobierania danych: {ex.Message}";
+            StatusMessage = $"Error occurred while fetching data: {ex.Message}";
         }
         finally
         {
             if (!token.IsCancellationRequested)
                 IsBusy = false;
+        }
+    }
+
+    private async Task ApplySavedPreferencesAsync(IEnumerable<CocktailDto> cocktails)
+    {
+        await _preferencesService.EnsureLoadedAsync();
+
+        foreach (var cocktail in cocktails)
+        {
+            var pref = _preferencesService.GetPreference(cocktail.IdDrink);
+            cocktail.IsFavourite = pref.IsFavourite;
+            cocktail.Rating = pref.Rating;
         }
     }
 
@@ -240,12 +269,11 @@ public class SearchViewModel : ObservableObject
 
         if (_allCocktails.Count > 0 && Cocktails.Count == 0)
         {
-            StatusMessage = "Brak wyników spełniających wybrane filtry.";
+            StatusMessage = "No results found matching the selected filters.";
         }
         else if (_allCocktails.Count > 0)
         {
-            StatusMessage = $"Wyświetlono {Cocktails.Count} z {_allCocktails.Count} koktajli.";
+            StatusMessage = $"Displaying {Cocktails.Count} out of {_allCocktails.Count} cocktails.";
         }
     }
-
 }
