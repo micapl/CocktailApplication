@@ -1,4 +1,4 @@
-import { fetchFromApi } from "@/server/importer";
+import { fetchFromApi } from "@/utils/importer";
 import { CocktailSearchResponse, RawCocktail } from "@/types/cocktail";
 import GridElement from "@/ui/search/cocktailgrid"
 import DisplayLargeCard from "./largecard";

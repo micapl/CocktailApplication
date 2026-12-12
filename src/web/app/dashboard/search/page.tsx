@@ -1,5 +1,5 @@
 import DataDisplay from "@/ui/search/displayer";
-import { fetchFromApi } from "@/server/importer";
+import { fetchFromApi } from "@/utils/importer";
 import type { IngredientListResponse } from "@/types/cocktail";
 import Filter from "@/ui/search/ingredientfilter";
 import Search from "@/ui/search/searchBar";
