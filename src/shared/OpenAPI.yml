@@ -48,6 +48,7 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/AuthResponse' }
+        '400': { $ref: '#/components/responses/Err400' }
         '401': { $ref: '#/components/responses/Err401' }
         '403': { $ref: '#/components/responses/Err403' }
 
@@ -107,7 +108,7 @@ paths:
                 items:
                   type: object
                   properties:
-                    userId: { type: string, format: uuid }
+                    userId: { type: integer }
                     username: { type: string }
         '401': { $ref: '#/components/responses/Err401' }
 
@@ -249,7 +250,7 @@ paths:
               type: object
               required: [ingredientId]
               properties:
-                ingredientId: { type: string, format: uuid }
+                ingredientId: { type: integer }
       responses:
         '200':
           description: OK
@@ -266,7 +267,7 @@ paths:
         - name: ingredientId
           in: path
           required: true
-          schema: { type: string, format: uuid }
+          schema: { type: integer }
       responses:
         '200':
           description: OK
@@ -282,7 +283,7 @@ paths:
       parameters:
         - name: tagId
           in: query
-          schema: { type: string, format: uuid }
+          schema: { type: integer }
       responses:
         '200':
           description: OK
@@ -342,7 +343,7 @@ paths:
             schema:
               type: object
               properties:
-                tagId: { type: string, format: uuid }
+                tagId: { type: integer }
                 name: { type: string, example: summer }
       responses:
         '200':
@@ -364,7 +365,7 @@ paths:
         - name: tagId
           in: path
           required: true
-          schema: { type: string, format: uuid }
+          schema: { type: integer }
       responses:
         '204': { description: Detached }
         '401': { $ref: '#/components/responses/Err401' }
@@ -377,7 +378,7 @@ paths:
         - name: tagId
           in: path
           required: true
-          schema: { type: string, format: uuid }
+          schema: { type: integer }
       requestBody:
         required: true
         content:
@@ -445,7 +446,7 @@ paths:
         - name: sessionId
           in: path
           required: true
-          schema: { type: string, format: uuid }
+          schema: { type: integer }
       requestBody:
         required: true
         content:
@@ -519,7 +520,7 @@ paths:
         - name: userId
           in: path
           required: true
-          schema: { type: string, format: uuid }
+          schema: { type: integer }
       requestBody:
         required: true
         content:
@@ -593,7 +594,7 @@ components:
     User:
       type: object
       properties:
-        userId: { type: string, format: uuid }
+        userId: { type: integer }
         username: { type: string }
         email: { type: string, format: email }
         role: { type: string, enum: [USER, ADMIN] }
@@ -609,7 +610,7 @@ components:
     Ingredient:
       type: object
       properties:
-        ingredientId: { type: string, format: uuid }
+        ingredientId: { type: integer }
         canonicalName: { type: string, example: Lime Juice }
         category: { type: string, enum: [Spirit, Liqueur, Mixer, Juice, Garnish] }
         isAlcoholic: { type: boolean }
@@ -628,7 +629,7 @@ components:
           items:
             type: object
             properties:
-              ingredientId: { type: string, format: uuid }
+              ingredientId: { type: integer }
               amount: { type: number, nullable: true }
               unit: { type: string, enum: [ml, oz, cl, dash, piece, garnish] }
               isScalable: { type: boolean }
@@ -640,7 +641,7 @@ components:
           properties:
             cocktailId: { type: string }
             source: { type: string, enum: [API, LOCAL] }
-            creatorId: { type: string, format: uuid, nullable: true }
+            creatorId: { type: integer, nullable: true }
             servings: { type: integer, example: 1 }
 
     BarState:
@@ -659,21 +660,21 @@ components:
     Tag:
       type: object
       properties:
-        tagId: { type: string, format: uuid }
+        tagId: { type: integer }
         name: { type: string }
 
     Favorite:
       type: object
       properties:
-        favoriteId: { type: string, format: uuid }
+        favoriteId: { type: integer }
         cocktail: { $ref: '#/components/schemas/Cocktail' }
         tags: { type: array, items: { $ref: '#/components/schemas/Tag' } }
 
     Participant:
       type: object
       properties:
-        participantId: { type: string, format: uuid }
-        userId: { type: string, format: uuid }
+        participantId: { type: integer }
+        userId: { type: integer }
         username: { type: string }
         rating: { type: integer, minimum: 1, maximum: 5, nullable: true }
         notes: { type: string, nullable: true }
@@ -682,7 +683,7 @@ components:
     HistorySession:
       type: object
       properties:
-        sessionId: { type: string, format: uuid }
+        sessionId: { type: integer }
         cocktail: { $ref: '#/components/schemas/Cocktail' }
         consumedDate: { type: string, format: date }
         location: { type: string, nullable: true }

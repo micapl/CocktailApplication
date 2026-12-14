@@ -91,6 +91,7 @@ TestResults/
 # User-specific configuration
 *.rsuser
 agents.md
+.agents
 # ==========================================
 # 5. OPERATING SYSTEM FILES
 # ==========================================
@@ -113,3 +114,12 @@ $RECYCLE.BIN/
 *~
 .fuse_hidden*
 .directory
+
+# Supabase
+.branches
+.temp
+
+# dotenvx
+.env.keys
+.env.local
+.env.*.local
