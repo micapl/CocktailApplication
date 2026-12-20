@@ -1,10 +1,22 @@
 import "server-only";
 
-function buildUrl(endpoint: string): string {
-  const baseUrl = process.env.API_BASE_URL;
+export class ApiError extends Error {
+  constructor(
+    public readonly status: number,
+    statusText: string
+  ) {
+    super(`API error (${status}): ${statusText}`);
+    this.name = "ApiError";
+  }
+}
 
+function buildUrl(
+  endpoint: string,
+  baseUrl: string | undefined,
+  baseUrlName: string
+): string {
   if (!baseUrl) {
-    throw new Error("No enviromental variable API_BASE_URL");
+    throw new Error(`No environmental variable ${baseUrlName}`);
   }
 
   const cleanBase = baseUrl.replace(/\/+$/, "");
@@ -13,26 +25,47 @@ function buildUrl(endpoint: string): string {
   return `${cleanBase}/${cleanEndpoint}`;
 }
 
-export async function fetchFromApi<T>(
+async function fetchFromBase<T>(
   endpoint: string,
-  options?: RequestInit
+  options: RequestInit | undefined,
+  baseUrl: string | undefined,
+  baseUrlName: string,
+  apiSecretKey?: string
 ): Promise<T> {
-  const url = buildUrl(endpoint);
+  const url = buildUrl(endpoint, baseUrl, baseUrlName);
 
   const response = await fetch(url, {
     ...options,
     headers: {
       "Content-Type": "application/json",
-      ...(process.env.API_SECRET_KEY
-        ? { Authorization: `Bearer ${process.env.API_SECRET_KEY}` }
-        : {}),
+      ...(apiSecretKey ? { Authorization: `Bearer ${apiSecretKey}` } : {}),
       ...options?.headers,
     },
   });
 
   if (!response.ok) {
-    throw new Error(`API error (${response.status}): ${response.statusText}`);
+    throw new ApiError(response.status, response.statusText);
   }
 
   return response.json() as Promise<T>;
+}
+
+export async function fetchFromApi<T>(
+  endpoint: string,
+  options?: RequestInit
+): Promise<T> {
+  return fetchFromBase(
+    endpoint,
+    options,
+    process.env.API_BASE_URL,
+    "API_BASE_URL",
+    process.env.API_SECRET_KEY
+  );
+}
+
+export async function fetchFromAuthApi<T>(
+  endpoint: string,
+  options?: RequestInit
+): Promise<T> {
+  return fetchFromBase(endpoint, options, process.env.AUTH_API, "AUTH_API");
 }

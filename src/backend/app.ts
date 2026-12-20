@@ -1,5 +1,6 @@
 import express from "express";
 import { registerUser } from "./auth/register.js";
+import { loginUser } from "./auth/login.js";
 const app = express();
 app.use(express.json());
 
@@ -7,9 +8,7 @@ app.use(express.json());
 app.post('/auth/register', registerUser);
 
 // POST /auth/login
-app.post('/auth/login', (req, res) => {
-  res.json({ message: "Mock response for /auth/login", timestamp: new Date() });
-});
+app.post('/auth/login', loginUser);
 
 // POST /auth/token
 app.post('/auth/token', (req, res) => {
