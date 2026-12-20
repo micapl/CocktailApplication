@@ -1,6 +1,8 @@
 using System;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
+using client.ViewModels.SettingsViewModels;
+using client.Views;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace client
@@ -11,6 +13,9 @@ namespace client
         {
             if (data is null)
                 return null;
+
+            if (data is SettingsViewModel)
+                return new SettingsView();
 
             // Get the view model type name
             var vmName = data.GetType().FullName!;
@@ -27,6 +32,13 @@ namespace client
             {
                 var homeViewName = viewName.Replace("client.Views.", "client.Views.HomeViews.", StringComparison.Ordinal);
                 type = Type.GetType(homeViewName);
+            }
+
+            // Also check Views.SettingsViews for views organized under Views/SettingsViews
+            if (type is null && viewName.StartsWith("client.Views.", StringComparison.Ordinal) && !viewName.StartsWith("client.Views.SettingsViews.", StringComparison.Ordinal))
+            {
+                var settingsViewName = viewName.Replace("client.Views.", "client.Views.SettingsViews.", StringComparison.Ordinal);
+                type = Type.GetType(settingsViewName);
             }
 
             if (type != null)

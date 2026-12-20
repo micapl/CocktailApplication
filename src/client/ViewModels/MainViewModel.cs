@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using client.SearchViews;
+using client.ViewModels.SettingsViewModels;
 
 namespace client.ViewModels;
 

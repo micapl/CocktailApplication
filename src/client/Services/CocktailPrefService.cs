@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text.Json;
 using System.Threading.Tasks;
+using client.Services.DAOs;
 
 namespace client.Services;
 
@@ -12,7 +13,7 @@ public class CocktailUserPreference
     public int Rating { get; set; } // 0 = unrated, 1..5 = stars
 }
 
-public class CocktailPreferencesService
+public class CocktailPreferencesService : ICocktailPreferencesDao
 {
     private readonly string _filePath;
     private Dictionary<string, CocktailUserPreference> _preferences = new();
@@ -47,6 +48,21 @@ public class CocktailPreferencesService
         }
 
         _isLoaded = true;
+    }
+
+    public IReadOnlyDictionary<string, CocktailUserPreference> GetAllSnapshot()
+    {
+        var copy = new Dictionary<string, CocktailUserPreference>(_preferences.Count, StringComparer.Ordinal);
+        foreach (var (drinkId, pref) in _preferences)
+        {
+            copy[drinkId] = new CocktailUserPreference
+            {
+                IsFavourite = pref.IsFavourite,
+                Rating = pref.Rating
+            };
+        }
+
+        return copy;
     }
 
     public CocktailUserPreference GetPreference(string? drinkId)

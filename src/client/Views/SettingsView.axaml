@@ -1,6 +1,9 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             x:Class="client.Views.SettingsView">
+             xmlns:vm="using:client.ViewModels.SettingsViewModels"
+             xmlns:settings="using:client.Views.SettingsViews"
+             x:Class="client.Views.SettingsView"
+             x:DataType="vm:SettingsViewModel">
 
     <DockPanel Margin="10">
 
@@ -11,6 +14,7 @@
 
             <Button Grid.Column="0"
                     Content="Account"
+                    Command="{Binding ShowAccountCommand}"
                     CornerRadius="8"
                     HorizontalAlignment="Stretch"
                     HorizontalContentAlignment="Center"
@@ -21,16 +25,23 @@
                     CornerRadius="8"
                     HorizontalAlignment="Stretch"
                     HorizontalContentAlignment="Center"
-                    Padding="10,8"/>
+                    Padding="10,8">
+                <Button.Flyout>
+                    <Flyout Placement="BottomEdgeAlignedRight">
+                        <settings:AppearanceView/>
+                    </Flyout>
+                </Button.Flyout>
+            </Button>
 
             <Button Grid.Column="2"
                     Content="About"
+                    Command="{Binding ShowAboutCommand}"
                     CornerRadius="8"
                     HorizontalAlignment="Stretch"
                     HorizontalContentAlignment="Center"
                     Padding="10,8"/>
         </Grid>
 
-        <ContentControl/>
+        <ContentControl Content="{Binding CurrentSectionContent}"/>
     </DockPanel>
 </UserControl>

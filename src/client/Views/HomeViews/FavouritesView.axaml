@@ -36,7 +36,8 @@
                 Padding="24"
                 CornerRadius="8"
                 BorderThickness="1"
-                BorderBrush="#33FFFFFF"
+                Background="{DynamicResource CardBackgroundBrush}"
+                BorderBrush="{DynamicResource CardBorderBrush}"
                 HorizontalAlignment="Center"
                 VerticalAlignment="Center">
             <StackPanel Spacing="6" HorizontalAlignment="Center">
@@ -62,7 +63,8 @@
                             Margin="0,6"
                             CornerRadius="6"
                             BorderThickness="1"
-                            BorderBrush="#44FFFFFF">
+                            Background="{DynamicResource CardBackgroundBrush}"
+                            BorderBrush="{DynamicResource CardBorderBrush}">
                         <StackPanel Spacing="12">
                             <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="14">
                                 <Border Grid.Column="0"
@@ -71,7 +73,7 @@
                                         CornerRadius="6"
                                         ClipToBounds="True"
                                         VerticalAlignment="Top"
-                                        Background="#22FFFFFF">
+                                        Background="{DynamicResource SubtleSurfaceBrush}">
                                     <Image asyncImageLoader:ImageLoader.Source="{Binding StrDrinkThumb}"
                                            Stretch="UniformToFill"/>
                                 </Border>
@@ -123,9 +125,9 @@
                             <Border IsVisible="{Binding IsExpanded}"
                                     Padding="12"
                                     CornerRadius="6"
-                                    Background="#18FFFFFF"
+                                    Background="{DynamicResource SubtleSurfaceBrush}"
                                     BorderThickness="1"
-                                    BorderBrush="#22FFFFFF">
+                                    BorderBrush="{DynamicResource CardBorderBrush}">
                                 <StackPanel Spacing="10">
                                     <StackPanel Spacing="4">
                                         <TextBlock Text="Ingredients"

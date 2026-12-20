@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 using client.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 
-namespace client.ViewModels;
+namespace client.ViewModels.HomeViewModels;
 
 public class BarViewModel : ObservableObject
 {

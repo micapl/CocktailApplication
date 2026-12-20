@@ -13,19 +13,19 @@
             <TextBlock Text="Welcome Back!" 
                        FontSize="24" 
                        FontWeight="Bold" 
-                       Foreground="White" 
+                       Foreground="{DynamicResource PrimaryFG}"
                        HorizontalAlignment="Center" 
                        Margin="0,0,0,10"/>
 
             <StackPanel Spacing="5">
-                <TextBlock Text="E-mail" Foreground="#CCCCCC" FontSize="12"/>
+                <TextBlock Text="E-mail" Foreground="{DynamicResource PrimaryFG}" FontSize="12"/>
                 <TextBox Text="{Binding Email}" 
                          PlaceholderText="example@email.com" 
                          Height="35"/>
             </StackPanel>
 
             <StackPanel Spacing="5">
-                <TextBlock Text="Hasło" Foreground="#CCCCCC" FontSize="12"/>
+                <TextBlock Text="Hasło" Foreground="{DynamicResource PrimaryFG}" FontSize="12"/>
                 <TextBox Text="{Binding Password}" 
                          PasswordChar="●" 
                          PlaceholderText="••••••••" 
@@ -34,7 +34,7 @@
 
             <CheckBox Content="Remember Me" 
                       IsChecked="{Binding RememberMe}" 
-                      Foreground="White" 
+                      Foreground="{DynamicResource PrimaryFG}"
                       Margin="0,5,0,5"/>
 
 
@@ -43,7 +43,7 @@
                     HorizontalAlignment="Stretch" 
                     HorizontalContentAlignment="Center"
                     Background="{DynamicResource PrimaryBG}" 
-                    Foreground="White" 
+                    Foreground="{DynamicResource SelectedForegroundBrush}"
                     Height="35" 
                     CornerRadius="4"/>
             

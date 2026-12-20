@@ -2,7 +2,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using client.Services;
-using client.ViewModels;
+using client.ViewModels.HomeViewModels;
 
 namespace client.Views.HomeViews;
 

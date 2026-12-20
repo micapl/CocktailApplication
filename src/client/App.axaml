@@ -10,20 +10,88 @@
 
     <Application.Styles>
         <FluentTheme />
-        <StyleInclude Source="Styles/Default.axaml"></StyleInclude>
+        <StyleInclude Source="Styles/Default.axaml" />
     </Application.Styles>
+
     <Application.Resources>
-        <SolidColorBrush x:Key="PrimaryBG">#500085</SolidColorBrush>
-        <SolidColorBrush x:Key="PrimaryBG2">#EE611296</SolidColorBrush>
-        <SolidColorBrush x:Key="PrimaryFG">#C4B4CF</SolidColorBrush>
-        <SolidColorBrush x:Key="PrimaryBGHover">#3B1655</SolidColorBrush>
-        <SolidColorBrush x:Key="PrimaryFGHover">#7E6A8C</SolidColorBrush>
-        <LinearGradientBrush x:Key="PrimaryBGGradient" StartPoint="0%, 0%" EndPoint="100%, 0%">
-            <GradientStop Offset="0" Color="Black"></GradientStop> 
-            <GradientStop Offset="1" Color="#500085"></GradientStop> 
-        </LinearGradientBrush>
+        <ResourceDictionary>
+            <ResourceDictionary.ThemeDictionaries>
+                <!-- Dark base -->
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="PrimaryBG">#500085</SolidColorBrush>
+                    <SolidColorBrush x:Key="PrimaryBG2">#9B30FF</SolidColorBrush>
+                    <SolidColorBrush x:Key="PrimaryFG">#C4B4CF</SolidColorBrush>
+                    <SolidColorBrush x:Key="PrimaryBGHover">#3B1655</SolidColorBrush>
+                    <SolidColorBrush x:Key="PrimaryFGHover">#7E6A8C</SolidColorBrush>
 
-        <FontFamily x:Key="Phosphor">/Assets/Fonts/Phosphor.ttf#Phosphor</FontFamily>
+                    <Color x:Key="AccentColor">#9B30FF</Color>
+                    <Color x:Key="SystemAccentColor">#9B30FF</Color>
+                    <Color x:Key="SystemAccentColorDark1">#8329D9</Color>
+                    <Color x:Key="SystemAccentColorDark2">#6C22B3</Color>
+                    <Color x:Key="SystemAccentColorDark3">#551A8C</Color>
+                    <Color x:Key="SystemAccentColorLight1">#A94FFF</Color>
+                    <Color x:Key="SystemAccentColorLight2">#B76EFF</Color>
+                    <Color x:Key="SystemAccentColorLight3">#C68DFF</Color>
+                    <SolidColorBrush x:Key="AccentBrush">#9B30FF</SolidColorBrush>
+                    <SolidColorBrush x:Key="AccentHoverBrush">#7E22CE</SolidColorBrush>
+                    <SolidColorBrush x:Key="AccentMutedBrush">#229B30FF</SolidColorBrush>
+                    <SolidColorBrush x:Key="AccentBorderBrush">#669B30FF</SolidColorBrush>
+                    <SolidColorBrush x:Key="ControlBorderBrush">#44FFFFFF</SolidColorBrush>
+                    <SolidColorBrush x:Key="SelectedForegroundBrush">FloralWhite</SolidColorBrush>
+                    <Color x:Key="SelectedForegroundColor">FloralWhite</Color>
+                    <SolidColorBrush x:Key="ControlBackgroundBrush">#1D1129</SolidColorBrush>
+                    <SolidColorBrush x:Key="InputBackgroundBrush">#1D1029</SolidColorBrush>
 
+                    <SolidColorBrush x:Key="CardBackgroundBrush">#1A0F21</SolidColorBrush>
+                    <SolidColorBrush x:Key="CardBorderBrush">#669B30FF</SolidColorBrush>
+                    <SolidColorBrush x:Key="SubtleSurfaceBrush">#229B30FF</SolidColorBrush>
+                    <SolidColorBrush x:Key="SidebarOuterBrush" Color="#350955"/>
+                    <SolidColorBrush x:Key="SidebarSurfaceBrush" Color="Black"/>
+                    <LinearGradientBrush x:Key="PrimaryBGGradient" StartPoint="0%, 0%" EndPoint="100%, 0%">
+                        <GradientStop Offset="0" Color="#09090B" />
+                        <GradientStop Offset="1" Color="#500085" />
+                    </LinearGradientBrush>
+                </ResourceDictionary>
+
+                <!-- Light base -->
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="PrimaryBG">#6D28D9</SolidColorBrush>
+                    <SolidColorBrush x:Key="PrimaryBG2">#7C3AED</SolidColorBrush>
+                    <SolidColorBrush x:Key="PrimaryFG">#18181B</SolidColorBrush>
+                    <SolidColorBrush x:Key="PrimaryBGHover">#5B21B6</SolidColorBrush>
+                    <SolidColorBrush x:Key="PrimaryFGHover">#3F3F46</SolidColorBrush>
+
+                    <Color x:Key="AccentColor">#9B30FF</Color>
+                    <Color x:Key="SystemAccentColor">#9B30FF</Color>
+                    <Color x:Key="SystemAccentColorDark1">#8329D9</Color>
+                    <Color x:Key="SystemAccentColorDark2">#6C22B3</Color>
+                    <Color x:Key="SystemAccentColorDark3">#551A8C</Color>
+                    <Color x:Key="SystemAccentColorLight1">#A94FFF</Color>
+                    <Color x:Key="SystemAccentColorLight2">#B76EFF</Color>
+                    <Color x:Key="SystemAccentColorLight3">#C68DFF</Color>
+                    <SolidColorBrush x:Key="AccentBrush">#9B30FF</SolidColorBrush>
+                    <SolidColorBrush x:Key="AccentHoverBrush">#7E22CE</SolidColorBrush>
+                    <SolidColorBrush x:Key="AccentMutedBrush">#229B30FF</SolidColorBrush>
+                    <SolidColorBrush x:Key="AccentBorderBrush">#669B30FF</SolidColorBrush>
+                    <SolidColorBrush x:Key="ControlBorderBrush">#33000000</SolidColorBrush>
+                    <SolidColorBrush x:Key="SelectedForegroundBrush">#FFFFFF</SolidColorBrush>
+                    <Color x:Key="SelectedForegroundColor">#FFFFFF</Color>
+                    <SolidColorBrush x:Key="ControlBackgroundBrush">#FBF6FF</SolidColorBrush>
+                    <SolidColorBrush x:Key="InputBackgroundBrush">#F7F1FC</SolidColorBrush>
+
+                    <SolidColorBrush x:Key="CardBackgroundBrush">#F9F3FF</SolidColorBrush>
+                    <SolidColorBrush x:Key="CardBorderBrush">#669B30FF</SolidColorBrush>
+                    <SolidColorBrush x:Key="SubtleSurfaceBrush">#229B30FF</SolidColorBrush>
+                    <SolidColorBrush x:Key="SidebarOuterBrush" Color="#E9D7FA"/>
+                    <SolidColorBrush x:Key="SidebarSurfaceBrush" Color="#FBF8FF"/>
+                    <LinearGradientBrush x:Key="PrimaryBGGradient" StartPoint="0%, 0%" EndPoint="100%, 0%">
+                        <GradientStop Offset="0" Color="#F4F4F5" />
+                        <GradientStop Offset="1" Color="#EDE9FE" />
+                    </LinearGradientBrush>
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+
+            <FontFamily x:Key="Phosphor">/Assets/Fonts/Phosphor.ttf#Phosphor</FontFamily>
+        </ResourceDictionary>
     </Application.Resources>
 </Application>

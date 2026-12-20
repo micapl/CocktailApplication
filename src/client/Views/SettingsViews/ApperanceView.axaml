@@ -1,0 +1,32 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:client.ViewModels.SettingsViews"
+             x:Class="client.Views.SettingsViews.AppearanceView"
+             x:DataType="vm:AppearanceViewModel">
+
+    <StackPanel Spacing="12" Width="240" Margin="4">
+        <TextBlock Text="Appearance" FontWeight="SemiBold" FontSize="15"/>
+
+        <DockPanel LastChildFill="False">
+            <TextBlock Text="Dark mode" DockPanel.Dock="Left" VerticalAlignment="Center"/>
+            <ToggleSwitch IsChecked="{Binding IsDarkMode}" DockPanel.Dock="Right"/>
+        </DockPanel>
+
+        <StackPanel Spacing="6">
+            <TextBlock Text="Color palette" FontSize="12" Opacity="0.8"/>
+            <ListBox ItemsSource="{Binding AccentOptions}"
+                     SelectedItem="{Binding SelectedAccent}"
+                     Background="Transparent"
+                     BorderThickness="0">
+                <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:AccentSwatchOption">
+                        <StackPanel Orientation="Horizontal" Spacing="8" Margin="2">
+                            <Border Width="14" Height="14" CornerRadius="7" Background="{Binding Hex}"/>
+                            <TextBlock Text="{Binding Label}" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </StackPanel>
+    </StackPanel>
+</UserControl>

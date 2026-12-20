@@ -1,13 +1,14 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.IO;
 using System.Linq;
 using System.Net.Http;
 using System.Text.Json;
 using System.Threading.Tasks;
+using client.Factories;
 using client.Models;
 using client.Services;
+using client.Services.DAOs;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace client.ViewModels.HomeViewModels;
@@ -15,23 +16,20 @@ namespace client.ViewModels.HomeViewModels;
 public class FavouritesViewModel : ObservableObject
 {
     private static readonly HttpClient Http = new();
-    private readonly CocktailPreferencesService _preferencesService;
-    private readonly string _preferencesFilePath;
+    private readonly ICocktailPreferencesDao _preferencesDao;
+    private readonly CocktailFactory _cocktailFactory;
 
     private bool _isBusy;
     private string _statusMessage = string.Empty;
 
-    public FavouritesViewModel() : this(new CocktailPreferencesService())
+    public FavouritesViewModel() : this(AppServices.Instance.PreferencesDao)
     {
     }
 
-    public FavouritesViewModel(CocktailPreferencesService preferencesService)
+    public FavouritesViewModel(ICocktailPreferencesDao preferencesDao, CocktailFactory? cocktailFactory = null)
     {
-        _preferencesService = preferencesService;
-
-        var appData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-        _preferencesFilePath = Path.Combine(appData, "client", "cocktail-preferences.json");
-
+        _preferencesDao = preferencesDao;
+        _cocktailFactory = cocktailFactory ?? new CocktailFactory(_preferencesDao);
         _ = LoadFavouritesAsync();
     }
 
@@ -64,14 +62,17 @@ public class FavouritesViewModel : ObservableObject
 
         try
         {
-            await _preferencesService.EnsureLoadedAsync();
+            await _preferencesDao.EnsureLoadedAsync();
 
-            var favIds = await GetFavouritedDrinkIdsAsync();
+            var favEntries = _preferencesDao
+                .GetAllSnapshot()
+                .Where(kvp => kvp.Value is { IsFavourite: true } && !string.IsNullOrWhiteSpace(kvp.Key))
+                .ToList();
 
             FavouriteCocktails.Clear();
             NotifyCollectionStateChanged();
 
-            if (favIds.Count == 0)
+            if (favEntries.Count == 0)
             {
                 StatusMessage = string.Empty;
                 return;
@@ -79,16 +80,12 @@ public class FavouritesViewModel : ObservableObject
 
             var loadedDrinks = new List<CocktailDto>();
 
-            foreach (var drinkId in favIds)
+            foreach (var (drinkId, pref) in favEntries)
             {
-                var pref = _preferencesService.GetPreference(drinkId);
-                if (!pref.IsFavourite)
-                    continue;
-
                 var drink = await FetchCocktailByIdAsync(drinkId);
                 if (drink is not null)
                 {
-                    drink.IsFavourite = true;
+                    _cocktailFactory.Hydrate(drink, forceFavourite: true);
                     drink.Rating = pref.Rating;
                     loadedDrinks.Add(drink);
                 }
@@ -117,31 +114,13 @@ public class FavouritesViewModel : ObservableObject
         if (string.IsNullOrWhiteSpace(cocktail.IdDrink))
             return;
 
-        await _preferencesService.SavePreferenceAsync(cocktail.IdDrink, cocktail.IsFavourite, cocktail.Rating);
+        await _preferencesDao.SavePreferenceAsync(cocktail.IdDrink, cocktail.IsFavourite, cocktail.Rating);
 
         if (!cocktail.IsFavourite)
         {
             FavouriteCocktails.Remove(cocktail);
             NotifyCollectionStateChanged();
         }
-    }
-
-    private async Task<List<string>> GetFavouritedDrinkIdsAsync()
-    {
-        if (!File.Exists(_preferencesFilePath))
-            return [];
-
-        await using var stream = File.OpenRead(_preferencesFilePath);
-        var dict = await JsonSerializer.DeserializeAsync<Dictionary<string, CocktailUserPreference>>(stream);
-
-        if (dict is null)
-            return [];
-
-        return dict
-            .Where(kvp => kvp.Value is { IsFavourite: true } && !string.IsNullOrWhiteSpace(kvp.Key))
-            .Select(kvp => kvp.Key)
-            .Distinct(StringComparer.Ordinal)
-            .ToList();
     }
 
     private void NotifyCollectionStateChanged()

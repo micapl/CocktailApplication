@@ -1,22 +1,41 @@
+using Avalonia.Controls;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using client.ViewModels.SettingsViewModels;
 
-namespace client.ViewModels
+namespace client.ViewModels.SettingsViewModels;
+
+public partial class SettingsViewModel : ObservableObject
 {
-    public partial class SettingsViewModel : ObservableObject
+    [ObservableProperty]
+    private object? _currentSectionContent;
+
+    [RelayCommand]
+    private void ShowAccount()
     {
-        [ObservableProperty]
-        private ObservableObject? _currentPage;
-
-        private readonly LanguageViewModel _languageVm = new();
-
-        public SettingsViewModel()
+        CurrentSectionContent = new TextBlock
         {
-            CurrentPage = null;
-        }
+            Text = "Account settings",
+            Margin = new Avalonia.Thickness(8)
+        };
+    }
 
-        [RelayCommand]
-        private void NavigateLanguage() => CurrentPage = _languageVm;
+    [RelayCommand]
+    private void ShowAppearance()
+    {
+        CurrentSectionContent = new TextBlock
+        {
+            Text = "Appearance settings",
+            Margin = new Avalonia.Thickness(8)
+        };
+    }
+
+    [RelayCommand]
+    private void ShowAbout()
+    {
+        CurrentSectionContent = new TextBlock
+        {
+            Text = "About this app",
+            Margin = new Avalonia.Thickness(8)
+        };
     }
 }

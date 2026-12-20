@@ -127,6 +127,14 @@ public partial class CocktailDto : ObservableObject
     public bool HasIBA => !string.IsNullOrWhiteSpace(StrIBA);
 
     [JsonIgnore]
+    public IEnumerable<string?> RawIngredients =>
+    [
+        StrIngredient1, StrIngredient2, StrIngredient3, StrIngredient4, StrIngredient5,
+        StrIngredient6, StrIngredient7, StrIngredient8, StrIngredient9, StrIngredient10,
+        StrIngredient11, StrIngredient12, StrIngredient13, StrIngredient14, StrIngredient15
+    ];
+
+    [JsonIgnore]
     public List<string> FormattedIngredients
     {
         get
