@@ -110,8 +110,41 @@ export function parseMeasureToMl(raw: string | null | undefined, drinkAmount : n
   const numberPart = unitMatch? cleaned.slice(0, unitMatch.index).trim(): cleaned;
 
   const amount = parseOzMeasure(numberPart);
-  if (amount === null) return `${raw}`;
+  if (amount === null) {
+    if (unitMatch?.[1].toLowerCase() === "dash" && numberPart === "") {
+      const suffix = cleaned.slice(unitMatch.index! + unitMatch[0].length).trim();
+      const dashInMl = +(UNIT_TO_ML.dash * drinkAmount).toFixed(2);
+      return `${dashInMl} ml${suffix ? ` ${suffix}` : ""}`;
+    }
+    return `${raw}`;
+  }
 
-  const multiplier = unitMatch ? UNIT_TO_ML[unitMatch[1].toLowerCase()] ?? 1 : 1;
+  if (!unitMatch) {
+    return `${+(amount * drinkAmount).toFixed(2)}`;
+  }
+
+  const multiplier = UNIT_TO_ML[unitMatch[1].toLowerCase()] ?? 1;
   return +(amount * multiplier * drinkAmount).toFixed(2) + " ml";
+}
+
+export function parsedToNumber(value: number | string | null | undefined): number | undefined {
+  if (typeof value === "number") {
+    return Number.isFinite(value) ? value : undefined;
+  }
+
+  if (!value) return undefined;
+
+  const trimmed = value.trim();
+  const amountMatch = trimmed.match(
+    /^(\d+(?:\.\d+)?(?:\s+\d+\/\d+)?|\d+\/\d+)(?:\s*(?:-\s*|\bor\b\s*)(\d+(?:\.\d+)?(?:\s+\d+\/\d+)?|\d+\/\d+))?/i,
+  );
+  if (!amountMatch) return undefined;
+
+  const firstAmount = parseOzMeasure(amountMatch[1]);
+  if (firstAmount === null) return undefined;
+
+  if (!amountMatch[2]) return firstAmount;
+
+  const secondAmount = parseOzMeasure(amountMatch[2]);
+  return secondAmount === null ? undefined : (firstAmount + secondAmount) / 2;
 }

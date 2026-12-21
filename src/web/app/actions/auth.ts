@@ -2,7 +2,8 @@
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { ApiError, fetchFromAuthApi } from "@/utils/importer";
+import { login, register } from "@/daos/authDao";
+import { ApiError } from "@/utils/importer";
 import type {
   AuthActionState,
   AuthResponse,
@@ -57,10 +58,7 @@ export async function loginAction(
   let auth: AuthResponse;
 
   try {
-    auth = await fetchFromAuthApi<AuthResponse>("/auth/login", {
-      method: "POST",
-      body: JSON.stringify(payload),
-    });
+    auth = await login(payload);
   } catch (error) {
     return getAuthError(error, {
       400: "Check your email and password, then try again.",
@@ -99,10 +97,7 @@ export async function registerAction(
   let auth: AuthResponse;
 
   try {
-    auth = await fetchFromAuthApi<AuthResponse>("/auth/register", {
-      method: "POST",
-      body: JSON.stringify(payload),
-    });
+    auth = await register(payload);
   } catch (error) {
     return getAuthError(error, {
       400: "Check your details and try again.",

@@ -10,62 +10,61 @@ export class ApiError extends Error {
   }
 }
 
-function buildUrl(
-  endpoint: string,
-  baseUrl: string | undefined,
-  baseUrlName: string
-): string {
-  if (!baseUrl) {
-    throw new Error(`No environmental variable ${baseUrlName}`);
+export class ApiClient {
+  private static instance: ApiClient | undefined;
+
+  private readonly baseUrl: URL;
+
+  private constructor() {
+    const baseUrl = process.env.API_BASE_URL;
+
+    if (!baseUrl) {
+      throw new Error("Missing required environment variable API_BASE_URL");
+    }
+
+    this.baseUrl = new URL(baseUrl);
+    if (this.baseUrl.protocol !== "http:" && this.baseUrl.protocol !== "https:") {
+      throw new Error("API_BASE_URL must use HTTP or HTTPS");
+    }
   }
 
-  const cleanBase = baseUrl.replace(/\/+$/, "");
-  const cleanEndpoint = endpoint.replace(/^\/+/, "");
+  public static getInstance(): ApiClient {
+    if (!ApiClient.instance) {
+      ApiClient.instance = new ApiClient();
+    }
 
-  return `${cleanBase}/${cleanEndpoint}`;
-}
-
-async function fetchFromBase<T>(
-  endpoint: string,
-  options: RequestInit | undefined,
-  baseUrl: string | undefined,
-  baseUrlName: string,
-  apiSecretKey?: string
-): Promise<T> {
-  const url = buildUrl(endpoint, baseUrl, baseUrlName);
-
-  const response = await fetch(url, {
-    ...options,
-    headers: {
-      "Content-Type": "application/json",
-      ...(apiSecretKey ? { Authorization: `Bearer ${apiSecretKey}` } : {}),
-      ...options?.headers,
-    },
-  });
-
-  if (!response.ok) {
-    throw new ApiError(response.status, response.statusText);
+    return ApiClient.instance;
   }
 
-  return response.json() as Promise<T>;
-}
+  public async request<T>(
+    endpoint: string,
+    options?: RequestInit
+  ): Promise<T> {
+    const cleanEndpoint = endpoint.replace(/^\/+/, "");
+    const url = new URL(cleanEndpoint, `${this.baseUrl.toString().replace(/\/+$/, "")}/`);
 
-export async function fetchFromApi<T>(
-  endpoint: string,
-  options?: RequestInit
-): Promise<T> {
-  return fetchFromBase(
-    endpoint,
-    options,
-    process.env.API_BASE_URL,
-    "API_BASE_URL",
-    process.env.API_SECRET_KEY
-  );
-}
+    if (url.origin !== this.baseUrl.origin) {
+      throw new Error("API endpoint must use the configured API_BASE_URL origin");
+    }
 
-export async function fetchFromAuthApi<T>(
-  endpoint: string,
-  options?: RequestInit
-): Promise<T> {
-  return fetchFromBase(endpoint, options, process.env.AUTH_API, "AUTH_API");
+    const headers = new Headers(options?.headers);
+    if (!headers.has("Content-Type")) {
+      headers.set("Content-Type", "application/json");
+    }
+
+    const response = await fetch(url, {
+      ...options,
+      headers,
+    });
+
+    if (!response.ok) {
+      throw new ApiError(response.status, response.statusText);
+    }
+
+    if (response.status === 204) {
+      return undefined as T;
+    }
+
+    return response.json() as Promise<T>;
+  }
 }

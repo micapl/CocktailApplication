@@ -1,6 +1,5 @@
 import DataDisplay from "@/ui/search/displayer";
-import { fetchFromApi } from "@/utils/importer";
-import type { IngredientListResponse } from "@/types/cocktail";
+import { getIngredients } from "@/daos/cocktailDao";
 import Filter from "@/ui/search/ingredientfilter";
 import Search from "@/ui/search/searchBar";
 
@@ -17,13 +16,7 @@ export default async function searchPage({
   const nameTerm = typeof name === "string" ? name.trim() : "";
   const ingrTerm = typeof iFilter === "string" ? iFilter.trim() : "";
   const idTerm = typeof drinkID === "string" ? drinkID.trim() : "";
-  const ingredientList = await fetchFromApi<IngredientListResponse>(
-    "list.php?i=list",
-    { cache: "force-cache" }
-  );
-  const ingredients = ingredientList.drinks
-    ?.map((ingredient) => ingredient.strIngredient1)
-    .filter((ingredient): ingredient is string => ingredient !== null) ?? [];
+  const ingredients = await getIngredients();
   
   if(!idTerm){
   return (

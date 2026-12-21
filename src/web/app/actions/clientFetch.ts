@@ -1,9 +1,8 @@
 "use server";
 
-import { fetchFromApi } from "@/utils/importer";
-import { CocktailSearchResponse } from "@/types/cocktail";
+import { searchCocktails } from "@/daos/cocktailDao";
+import type { CocktailSearchResponse } from "@/types/cocktail";
 
-export async function getOptionsForPath(endpoint: string): Promise<CocktailSearchResponse> {
-  endpoint = endpoint === "list.php?i=list" ? endpoint : ''
-  return fetchFromApi<CocktailSearchResponse>(endpoint, { cache: "force-cache" });
+export async function getOptionsForPath(query: string): Promise<CocktailSearchResponse> {
+  return searchCocktails(query, { cache: "force-cache" });
 }

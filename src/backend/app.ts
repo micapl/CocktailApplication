@@ -1,6 +1,8 @@
 import express from "express";
 import { registerUser } from "./auth/register.js";
 import { loginUser } from "./auth/login.js";
+import { fetchCocktail } from "./cocktails/fetchCocktail.js";
+import { fetchIngredients } from "./cocktails/fetchIngredients.js";
 const app = express();
 app.use(express.json());
 
@@ -26,9 +28,7 @@ app.get('/users/search', (req, res) => {
 });
 
 // GET /cocktails
-app.get('/cocktails', (req, res) => {
-  res.json({ message: "Mock response for /cocktails", timestamp: new Date() });
-});
+app.get('/cocktails', fetchCocktail);
 
 // POST /cocktails
 app.post('/cocktails', (req, res) => {
@@ -36,9 +36,7 @@ app.post('/cocktails', (req, res) => {
 });
 
 // GET /cocktails/{cocktailId}
-app.get('/cocktails/:cocktailId', (req, res) => {
-  res.json({ message: "Mock response for /cocktails/{cocktailId}", timestamp: new Date() });
-});
+app.get('/cocktails/:cocktailId', fetchCocktail);
 
 // PUT /cocktails/{cocktailId}
 app.put('/cocktails/:cocktailId', (req, res) => {
@@ -51,9 +49,7 @@ app.delete('/cocktails/:cocktailId', (req, res) => {
 });
 
 // GET /ingredients
-app.get('/ingredients', (req, res) => {
-  res.json({ message: "Mock response for /ingredients", timestamp: new Date() });
-});
+app.get('/ingredients', fetchIngredients);
 
 // GET /bar
 app.get('/bar', (req, res) => {

@@ -119,9 +119,9 @@ paths:
         - name: q
           in: query
           schema: { type: string }
-        - name: primarySpirit
+        - name: filter
           in: query
-          schema: { type: string }
+          schema: { type: string, enum: [alcoholic, category, glass] }
         - name: source
           in: query
           schema: { type: string, enum: [API, LOCAL] }
@@ -133,9 +133,7 @@ paths:
           description: OK
           content:
             application/json:
-              schema:
-                type: array
-                items: { $ref: '#/components/schemas/Cocktail' }
+              schema: { $ref: '#/components/schemas/DrinksResponse' }
 
     post:
       summary: Create custom LOCAL cocktail (FR-09)
@@ -150,7 +148,7 @@ paths:
           description: Created
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/Cocktail' }
+              schema: { $ref: '#/components/schemas/DrinksResponse' }
         '400': { $ref: '#/components/responses/Err400' }
         '401': { $ref: '#/components/responses/Err401' }
 
@@ -170,7 +168,7 @@ paths:
           description: OK
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/Cocktail' }
+              schema: { $ref: '#/components/schemas/DrinksResponse' }
         '404': { $ref: '#/components/responses/Err404' }
 
     put:
@@ -191,7 +189,7 @@ paths:
           description: OK
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/Cocktail' }
+              schema: { $ref: '#/components/schemas/DrinksResponse' }
         '401': { $ref: '#/components/responses/Err401' }
         '403': { $ref: '#/components/responses/Err403' }
         '404': { $ref: '#/components/responses/Err404' }
@@ -212,19 +210,13 @@ paths:
 
   /ingredients:
     get:
-      summary: List normalized ingredients
-      parameters:
-        - name: search
-          in: query
-          schema: { type: string }
+      summary: List ingredients from the external catalogue
       responses:
         '200':
           description: OK
           content:
             application/json:
-              schema:
-                type: array
-                items: { $ref: '#/components/schemas/Ingredient' }
+              schema: { $ref: '#/components/schemas/IngredientListResponse' }
 
   /bar:
     get:
@@ -250,7 +242,7 @@ paths:
               type: object
               required: [ingredientId]
               properties:
-                ingredientId: { type: integer }
+                ingredientId: { type: string }
       responses:
         '200':
           description: OK
@@ -267,7 +259,7 @@ paths:
         - name: ingredientId
           in: path
           required: true
-          schema: { type: integer }
+          schema: { type: string }
       responses:
         '200':
           description: OK
@@ -492,9 +484,7 @@ paths:
           description: OK
           content:
             application/json:
-              schema:
-                type: array
-                items: { $ref: '#/components/schemas/Cocktail' }
+              schema: { $ref: '#/components/schemas/DrinksResponse' }
         '401': { $ref: '#/components/responses/Err401' }
 
   /admin/users:
@@ -609,40 +599,96 @@ components:
 
     Ingredient:
       type: object
+      required: [idIngredient, strIngredient]
       properties:
-        ingredientId: { type: integer }
-        canonicalName: { type: string, example: Lime Juice }
-        category: { type: string, enum: [Spirit, Liqueur, Mixer, Juice, Garnish] }
-        isAlcoholic: { type: boolean }
+        idIngredient: { type: string, example: '552' }
+        strIngredient: { type: string, example: Vodka }
+        strDescription: { type: string, nullable: true }
+        strType: { type: string, nullable: true, example: Spirit }
+        strAlcohol: { type: string, nullable: true, example: 'Yes' }
+        strABV: { type: string, nullable: true, example: '40' }
+
+    IngredientListResponse:
+      type: object
+      required: [drinks]
+      properties:
+        drinks:
+          type: array
+          nullable: true
+          items:
+            type: object
+            required: [strIngredient1]
+            properties:
+              strIngredient1: { type: string }
 
     CocktailInput:
       type: object
-      required: [name, primarySpirit, glassType, instructions, ingredients]
+      required: [strDrink, strGlass, strInstructions]
       properties:
-        name: { type: string }
-        imageUrl: { type: string, format: uri, nullable: true }
-        primarySpirit: { type: string }
-        glassType: { type: string }
-        instructions: { type: string }
-        ingredients:
-          type: array
-          items:
-            type: object
-            properties:
-              ingredientId: { type: integer }
-              amount: { type: number, nullable: true }
-              unit: { type: string, enum: [ml, oz, cl, dash, piece, garnish] }
-              isScalable: { type: boolean }
+        strDrink: { type: string, example: Margarita }
+        strDrinkAlternate: { type: string, nullable: true }
+        strTags: { type: string, nullable: true, example: 'IBA,ContemporaryClassic' }
+        strVideo: { type: string, format: uri, nullable: true }
+        strCategory: { type: string, nullable: true, example: Ordinary Drink }
+        strIBA: { type: string, nullable: true, example: Contemporary Classics }
+        strAlcoholic: { type: string, nullable: true, example: Alcoholic }
+        strGlass: { type: string, example: Cocktail glass }
+        strInstructions: { type: string }
+        strDrinkThumb: { type: string, format: uri, nullable: true }
+        strIngredient1: { type: string, nullable: true }
+        strIngredient2: { type: string, nullable: true }
+        strIngredient3: { type: string, nullable: true }
+        strIngredient4: { type: string, nullable: true }
+        strIngredient5: { type: string, nullable: true }
+        strIngredient6: { type: string, nullable: true }
+        strIngredient7: { type: string, nullable: true }
+        strIngredient8: { type: string, nullable: true }
+        strIngredient9: { type: string, nullable: true }
+        strIngredient10: { type: string, nullable: true }
+        strIngredient11: { type: string, nullable: true }
+        strIngredient12: { type: string, nullable: true }
+        strIngredient13: { type: string, nullable: true }
+        strIngredient14: { type: string, nullable: true }
+        strIngredient15: { type: string, nullable: true }
+        strMeasure1: { type: string, nullable: true }
+        strMeasure2: { type: string, nullable: true }
+        strMeasure3: { type: string, nullable: true }
+        strMeasure4: { type: string, nullable: true }
+        strMeasure5: { type: string, nullable: true }
+        strMeasure6: { type: string, nullable: true }
+        strMeasure7: { type: string, nullable: true }
+        strMeasure8: { type: string, nullable: true }
+        strMeasure9: { type: string, nullable: true }
+        strMeasure10: { type: string, nullable: true }
+        strMeasure11: { type: string, nullable: true }
+        strMeasure12: { type: string, nullable: true }
+        strMeasure13: { type: string, nullable: true }
+        strMeasure14: { type: string, nullable: true }
+        strMeasure15: { type: string, nullable: true }
+        strImageSource: { type: string, nullable: true }
+        strImageAttribution: { type: string, nullable: true }
+        strCreativeCommonsConfirmed: { type: string, nullable: true, example: 'No' }
 
     Cocktail:
       allOf:
         - $ref: '#/components/schemas/CocktailInput'
         - type: object
+          required: [idDrink]
           properties:
-            cocktailId: { type: string }
+            idDrink: { type: string, example: '11007' }
+            dateModified: { type: string, nullable: true, example: '2015-08-18 14:42:59' }
             source: { type: string, enum: [API, LOCAL] }
             creatorId: { type: integer, nullable: true }
             servings: { type: integer, example: 1 }
+
+    DrinksResponse:
+      type: object
+      required: [drinks]
+      properties:
+        drinks:
+          type: array
+          nullable: true
+          items: { $ref: '#/components/schemas/Cocktail' }
 
     BarState:
       type: object

@@ -177,3 +177,22 @@
     @apply text-fg antialiased transition-colors duration-200;
   }
 }
+
+@keyframes home-progress-slide {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(400%);
+  }
+}
+
+.home-progress-indicator {
+  animation: home-progress-slide 1.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-progress-indicator {
+    animation-duration: 2.4s;
+  }
+}

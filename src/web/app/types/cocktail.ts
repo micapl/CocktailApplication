@@ -64,7 +64,7 @@ export interface CocktailSearchResponse {
 }
 
 export interface IngredientListResponse {
-  drinks: { strIngredient1: string | null }[] | null;
+  drinks: { strIngredient1: string }[] | null;
 }
 
 // Lighter object returned by filter endpoints (e.g., filter.php?i=Gin)
