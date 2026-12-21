@@ -1,0 +1,24 @@
+@startuml
+title SSD 13.2 — UC-09: Remove Tag from Favorite (Automatic Orphan Deletion)
+
+actor "Registered User" as User
+participant ":CocktailApp Backend\n(Node.js)" as Backend
+participant ":PostgreSQL Database" as DB
+
+User -> Backend : 1. removeTagFromFavorite(userId, favoriteId, tagId)
+activate Backend
+Backend -> DB : 2. Verify favorite ownership (favorite.userId == userId)
+
+alt [Unauthorized]
+    Backend --> User : 3a. Reject (403 Forbidden)
+else [Authorized]
+    Backend -> DB : 3. Delete FavoriteTag(favoriteId, tagId)
+    Backend -> DB : 4. Count remaining FavoriteTag rows for tagId
+    opt [Remaining count == 0 (AR-02)]
+        Backend -> DB : 5. Delete Tag(tagId) permanently
+    end
+    Backend --> User : 6. Confirm tag removed (and deleted if orphaned)
+end
+deactivate Backend
+
+@enduml

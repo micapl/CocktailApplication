@@ -1,0 +1,25 @@
+@startuml
+title SSD 13.3 — UC-10: Log Shared Drinking History Entry
+
+actor "Registered User" as User
+participant ":CocktailApp Backend\n(Node.js)" as Backend
+participant ":PostgreSQL Database" as DB
+
+User -> Backend : 1. createHistoryEntry(cocktailId, date, loc, rating, notes, friends[])
+activate Backend
+Backend -> DB : 2. Validate rating (1..5) & resolve friendUsernames[]
+
+alt [Validation fails (invalid rating or unknown username)]
+    Backend --> User : 3a. Reject request with validation error
+else [Valid input — ACID Transaction]
+    Backend -> DB : 3-4. BEGIN TX & Insert HistorySession
+    Backend -> DB : 5. Insert HistoryParticipant (creator, rating, notes, OWNER)
+    loop [For each friendId in resolvedFriends]
+        Backend -> DB : 6. Insert HistoryParticipant (friend, null, null, SHARED)
+    end
+    Backend -> DB : 7. COMMIT TRANSACTION
+    Backend --> User : 8. Confirm history logged & shared with friends
+end
+deactivate Backend
+
+@enduml

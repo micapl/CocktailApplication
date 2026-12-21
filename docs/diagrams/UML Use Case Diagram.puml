@@ -1,0 +1,53 @@
+@startuml
+title Section 14 — CocktailApp UML Use Case Diagram
+left to right direction
+
+actor "Visitor" as Visitor
+actor "Registered User" as User
+actor "Administrator" as Admin
+actor "System\n(Automated)" as System
+
+Admin -|> User : inherits
+
+rectangle "CocktailApp System" {
+    usecase "UC-01: Search & filter cocktails" as UC01
+    usecase "UC-02: View details & scale servings" as UC02
+    usecase "UC-03: Register & log in" as UC03
+    usecase "UC-04: Create custom cocktail" as UC04
+    usecase "UC-05: Edit / delete custom cocktail" as UC05
+    usecase "UC-06: Manage My Bar ingredients" as UC06
+    usecase "UC-07: Compute bar matches (AR-01)" as UC07
+    usecase "UC-08: Manage Favorites" as UC08
+    usecase "UC-09: Manage Favorite Tags" as UC09
+    usecase "UC-10: Delete orphan tags (AR-02)" as UC10
+    usecase "UC-11: Log Drinking History & friends" as UC11
+    usecase "UC-12: Rate & annotate shared history" as UC12
+    usecase "UC-13: View stats & recommendations" as UC13
+    usecase "UC-14: Moderate content & users" as UC14
+}
+
+Visitor -- UC01
+Visitor -- UC02
+Visitor -- UC03
+
+User -- UC01
+User -- UC02
+User -- UC03
+User -- UC04
+User -- UC05
+User -- UC06
+User -- UC08
+User -- UC09
+User -- UC11
+User -- UC12
+User -- UC13
+
+Admin -- UC14
+
+UC06 ..> UC07 : <<include>>
+UC10 ..> UC09 : <<extend>>
+
+UC07 -- System
+UC10 -- System
+
+@enduml

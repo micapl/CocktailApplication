@@ -1,0 +1,22 @@
+@startuml
+title SSD 13.1 — UC-06: Add Ingredient to 'My Bar' & Recalculate Matches
+
+actor "Registered User" as User
+participant ":CocktailApp Backend\n(Node.js)" as Backend
+participant ":PostgreSQL & Cache" as DB
+
+User -> Backend : 1. addBarIngredient(userId, ingredientId)
+activate Backend
+Backend -> DB : 2. Check if ingredient exists in user's BarItems
+
+alt [Ingredient already exists in My Bar]
+    Backend --> User : 3a. Return current bar state (idempotent)
+else [New ingredient]
+    Backend -> DB : 3. Insert BarItem(userId, ingredientId)
+    Backend -> DB : 4. Fetch full BarItem set + All Recipes (Cache & DB)
+    Backend -> Backend : 5. Run Matching Engine (AR-01)\n0 missing vs 1 missing
+    Backend --> User : 6. Return updated MyBar, ReadyToMake[], MissingOne[]
+end
+deactivate Backend
+
+@enduml

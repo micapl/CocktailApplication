@@ -1,0 +1,28 @@
+@startuml
+title Section 16 — CocktailApp Multi-Platform System Architecture
+
+package "Client Layer (Multi-Platform Presentation Tier)" {
+    rectangle "Web Client\nReact + Next.js" as Web
+    rectangle "Mobile Client\nKotlin (Android)" as Mobile
+    rectangle "Desktop Client\nC# + Avalonia UI" as Desktop
+}
+
+package "Unified Backend Layer" {
+    rectangle "Node.js REST API Server (Express / NestJS)\nJWT Auth • My Bar Matching Engine • Recipe Scaler • Orphan Tag Cleaner • Recommender" as Backend
+}
+
+package "Data Persistence & External Integration Layer" {
+    rectangle "Primary Relational DB\nPostgreSQL\n(Users, Local Cocktails, My Bar,\nFavorites, Tags, Shared History)" as DB
+    rectangle "Cache Layer\nRedis / In-Memory\n(External API TTL Cache\n& Match Results)" as Cache
+    rectangle "External Cocktail API\nTheCocktailDB\n(Public Recipe Catalogue\n& Ingredients Feed)" as ExtAPI
+}
+
+Web <--> Backend : HTTPS / JSON
+Mobile <--> Backend : HTTPS / JSON
+Desktop <--> Backend : HTTPS / JSON
+
+Backend <--> DB : SQL / ORM
+Backend <--> Cache : Read / Write
+Backend <--> ExtAPI : HTTPS / JSON
+
+@enduml

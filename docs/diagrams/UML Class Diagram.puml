@@ -1,0 +1,90 @@
+@startuml
+title Section 15 — CocktailApp UML Class Diagram
+
+class User {
+    +userId: UUID
+    +username: String
+    +email: String
+    +role: Role
+    +status: AccountStatus
+    +register()
+    +login()
+}
+
+class HistorySession {
+    +sessionId: UUID
+    +cocktailId: UUID
+    +creatorId: UUID
+    +consumedDate: Date
+    +location: String
+}
+
+class Favorite {
+    +favoriteId: UUID
+    +userId: UUID
+    +cocktailId: UUID
+    +addedAt: DateTime
+}
+
+class HistoryParticipant {
+    +participantId: UUID
+    +sessionId: UUID
+    +userId: UUID
+    +rating: Int (1..5)
+    +notes: String
+    +role: OWNER | SHARED
+    +updateRating()
+}
+
+class BarItem {
+    +barItemId: UUID
+    +userId: UUID
+    +ingredientId: UUID
+    +addedAt: DateTime
+}
+
+class Tag {
+    +tagId: UUID
+    +userId: UUID
+    +name: String
+    +deleteIfOrphan()
+}
+
+class Cocktail {
+    +cocktailId: UUID
+    +externalApiId: String
+    +source: API | LOCAL
+    +name: String
+    +primarySpirit: String
+    +glassType: String
+    +instructions: String
+    +scaleIngredients(s)
+}
+
+class CocktailIngredient {
+    +amount: Float
+    +unit: String
+    +isScalable: Boolean
+    +getScaledAmount(s)
+}
+
+class Ingredient {
+    +ingredientId: UUID
+    +canonicalName: String
+    +category: String
+    +isAlcoholic: Boolean
+}
+
+User "1" -- "0..*" BarItem : owns in My Bar
+User "1" -- "0..*" Favorite : saves
+User "1" -- "0..*" HistorySession : creates
+User "1" -- "0..*" HistoryParticipant : participates
+HistorySession "1" -- "1..*" HistoryParticipant : includes
+Favorite "0..*" -- "0..*" Tag : tagged
+Favorite "0..*" -- "1" Cocktail : bookmarks
+HistorySession "0..*" -- "1" Cocktail : features
+BarItem "0..*" -- "1" Ingredient : refs
+Cocktail "1" -- "1..*" CocktailIngredient : contains
+CocktailIngredient "0..*" -- "1" Ingredient : uses
+
+@enduml
