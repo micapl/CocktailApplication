@@ -109,7 +109,7 @@ public static class ThemeService
     private static LinearGradientBrush CreateBackgroundGradient(Color baseSurface, Color accentColor, bool isDark)
     {
         var startColor = Blend(baseSurface, accentColor, isDark ? 0.06 : 0.02);
-        var endColor = Blend(baseSurface, accentColor, isDark ? 0.48 : 0.12);
+        var endColor = Blend(baseSurface, accentColor, isDark ? 0.48 : 0.24);
 
         return new LinearGradientBrush
         {
